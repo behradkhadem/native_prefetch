@@ -1,0 +1,21 @@
+# Native Prefetch Flutter plugin podspec (links NativePrefetchCore in Phase 3).
+Pod::Spec.new do |s|
+  s.name             = 'native_prefetch'
+  s.version          = '0.1.0'
+  s.summary          = 'Zero-engine native background HTTP prefetching and atomic shared disk caching for Flutter.'
+  s.description      = <<-DESC
+Zero-engine native background HTTP prefetching and atomic shared disk caching for Flutter.
+                       DESC
+  s.homepage         = 'https://github.com/behradkhadem/native_prefetch'
+  s.license          = { :file => '../LICENSE' }
+  s.author           = { 'Behrad Khadem' => 'https://github.com/behradkhadem' }
+  s.source           = { :path => '.' }
+  s.source_files     = 'native_prefetch/Sources/native_prefetch/**/*'
+  s.dependency 'Flutter'
+  s.platform         = :ios, '15.0'
+  s.pod_target_xcconfig = {
+    'DEFINES_MODULE' => 'YES',
+    'EXCLUDED_ARCHS[sdk=iphonesimulator*]' => 'i386'
+  }
+  s.swift_version    = '5.9'
+end

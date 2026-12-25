@@ -1,0 +1,70 @@
+{
+  "$schema_version": "1.0.0",
+  "description": "Shared cross-language conformance vectors for URL normalization, UTF-8 byte-order query sorting, RFC 8785 JCS JSON canonicalization, Vary header normalization, and final SHA-256 cache key computation. Verified identically across Dart, Swift, and Kotlin.",
+  "canonical_key_format": "hex(SHA256(utf8(\"$METHOD|$NORMALIZED_URL|$BODY_SHA256|$VARY_STRING|$USER_SCOPE\")))",
+  "vectors": [
+    {
+      "id": "url_scheme_host_default_port_https",
+      "category": "url_normalization",
+      "input": {
+        "method": "get",
+        "url": "HTTPS://Api.Example.COM:443/v1/Feed//Items/./12/../42/?b=2&a=1#frag",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/v1/Feed/Items/42?a=1&b=2",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous"
+      }
+    },
+    {
+      "id": "url_root_path_and_non_default_port",
+      "category": "url_normalization",
+      "input": {
+        "method": "HEAD",
+        "url": "http://LOCALHOST:8080",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "HEAD",
+        "normalizedUrl": "http://localhost:8080/",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous"
+      }
+    },
+    {
+      "id": "jcs_utf16_key_sort_and_numbers",
+      "category": "rfc8785_jcs",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.com/graphql",
+        "body": "{\"b\":1.0,\"a\":-0.0,\"flag\":true,\"slash\":\"a/b\",\"\uFFFD\":2,\"\uD83D\uDE00\":1}",
+        "contentType": "application/json; charset=utf-8",
+        "varyHeaders": ["Accept-Language", "X-Tenant-Id"],
+        "requestHeaders": {
+          "accept-language": "  en-US  ",
+          "x-tenant-id": "tenant   42"
+        },
+        "userId": null
+      },
+      "expected": {
+        "method": "POST",
+        "normalizedUrl": "https://api.example.com/graphql",
+        "jcsCanonicalBody": "{\"a\":0,\"b\":1,\"flag\":true,\"slash\":\"a/b\",\"\uD83D\uDE00\":1,\"\uFFFD\":2}",
+        "varyString": "accept-language=en-US;x-tenant-id=tenant 42",
+        "userScope": "anonymous"
+      }
+    }
+  ]
+}

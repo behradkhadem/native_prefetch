@@ -1,0 +1,12 @@
+name: native_prefetch_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.13.4
+
+workspace:
+  - packages/native_prefetch
+  - packages/native_prefetch/example
+  - packages/native_prefetch_dio
+  - packages/native_prefetch_http
+  - packages/native_prefetch_rhttp

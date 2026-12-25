@@ -1,0 +1,122 @@
+# Engineering Harness & Execution Log (`native_prefetch`)
+
+This document is the authoritative, chronological engineering harness for `native_prefetch`. Every implementation step, architectural decision, verification run, and phase gate MUST be recorded here so any human or AI agent can resume work with complete context and verifiable evidence.
+
+---
+
+## 1. Harness Operating Protocol
+
+Before starting any implementation task:
+1. Read [`docs/SPEC.md`](SPEC.md), [`docs/prd.md`](prd.md), [`docs/adr/`](adr/README.md), and the latest entries in this file.
+2. Check the **Invariant Checklist** (§4) against the files you plan to touch.
+3. If an implementation step deviates from the plan or encounters an unexpected OS/SDK/dependency constraint, record the rationale in a new ADR under [`docs/adr/`](adr/README.md) using [`docs/adr/0000-template.md`](adr/0000-template.md).
+4. After completing a meaningful unit of work, run the relevant **Verification Commands** (§3), then append a concise entry to the **Execution Log** (§5) with:
+   * Date & Phase
+   * Summary of changes & key files touched
+   * Verification commands run and exact observed pass/fail outcomes
+   * Open items / next step
+
+---
+
+## 2. Phase Status Tracker
+
+| Phase | Scope | Status | Exit Gate Summary |
+| :--- | :--- | :---: | :--- |
+| **Phase 0** | Monorepo scaffold, `NativePrefetchCore`, `docs/SPEC.md`, `docs/adr/`, agent guides, harness setup | `DONE` | `flutter pub get`, `flutter analyze`, `flutter test` pass across workspace |
+| **Phase 1** | 80+ conformance vectors, Dart canonicalizer (URL + JCS), `NPF1` codec, AES-GCM, Pigeon | `PENDING` | 100% vector parity in `dart test` + AEAD tamper tests |
+| **Phase 2** | Pure Kotlin engine, Tink vault, `AuthRefreshCoordinator`, FCM receiver, `WorkManager` | `PENDING` | 100% vector parity in `./gradlew test` + gzip/SSRF/304 tests |
+| **Phase 3** | Pure-Swift `NativePrefetchCore` (zero `Flutter.framework`), NSE, `BGAppRefreshTask` | `PENDING` | 100% vector parity in `swift test` + `< 8 MB` NSE RSS trace |
+| **Phase 4** | `native_prefetch_dio`, `native_prefetch_http`, `native_prefetch_rhttp`, Inspector UI | `PENDING` | Full adapter policy & isolate offload tests |
+| **Phase 5** | `doctor` CLI, 2,000-iteration concurrency stress suite, benchmarks, `v1.0.0` release | `PENDING` | Zero corrupt reads / zero `0xdead10cc` + doctor & benchmark sign-off |
+
+---
+
+## 3. Verification Harness Commands
+
+### Dart / Flutter Workspace (All Packages)
+```powershell
+# Resolve workspace dependencies (Dart Pub Workspace)
+flutter pub get
+
+# Static analysis across all workspace packages
+flutter analyze packages/native_prefetch packages/native_prefetch_dio packages/native_prefetch_http packages/native_prefetch_rhttp
+
+# Unit tests per package
+flutter test packages/native_prefetch/test
+flutter test packages/native_prefetch_dio/test
+flutter test packages/native_prefetch_http/test
+flutter test packages/native_prefetch_rhttp/test
+```
+
+### Android Native Core (Phase 2+)
+```powershell
+# From packages/native_prefetch/example/android (or Gradle wrapper once configured)
+./gradlew testDebugUnitTest
+```
+
+### iOS Standalone Pure-Swift Core (macOS / CI, Phase 3+)
+```bash
+cd native/NativePrefetchCore
+swift test
+```
+
+---
+
+## 4. Non-Negotiable Invariant Checklist
+
+Check every applicable item before marking any phase or PR complete:
+- [ ] Zero `FlutterEngine` / Dart VM invocation from any background path (iOS NSE, silent push, `BGAppRefreshTask`, Android FCM, `WorkManager`).
+- [ ] `native/NativePrefetchCore` has **zero** `Flutter.framework` imports or target dependencies.
+- [ ] Adapter packages (`_dio`, `_http`, `_rhttp`) depend ONLY on `native_prefetch` + their single HTTP client.
+- [ ] No SQLite / Hive / C FFI database shared across processes; `.npf` writes are atomic (`tag` -> `*.tmp.<pid>.<tid>` -> `rename`).
+- [ ] All foreground iOS App Group writes run under `UIApplication.shared.beginBackgroundTask`.
+- [ ] `NativePrefetchFcmReceiver` enforces `c2dm.permission.SEND`, filters `wrapped_intent`, performs zero network I/O in `onReceive()`, and hands off to expedited `WorkManager` in `< 15 ms`.
+- [ ] `Set-Cookie`, `Set-Cookie2`, and hop-by-hop headers are stripped before `.npf` persistence.
+- [ ] Encrypted `.npf` writes bind `bytes[0 ..< 12 + metadata_len]` as AES-256-GCM AAD and use a fresh 12-byte CSPRNG nonce (including on `304` re-encryption).
+- [ ] All 3 runtimes (Dart, Swift, Kotlin) pass 100% of `spec/canonicalization_vectors.json`.
+- [ ] Diagnostic logs never contain tokens, cookies, raw query params, or response bodies.
+
+---
+
+## 5. Execution Log
+
+### Step 001 — PRD Analysis & Environment Audit (2026-12-25, Phase 0)
+* **Actions:**
+  * Reviewed [`docs/prd.md`](prd.md) end-to-end (Sections 1–15).
+  * Verified local toolchain: Flutter `3.47.5` (stable), Dart `3.13.4` with native Pub Workspaces (`workspace:` / `resolution: workspace`), Git remote `https://github.com/behradkhadem/native_prefetch.git`.
+* **Decision:** Use native Dart Pub Workspaces in root `pubspec.yaml` rather than adding third-party monorepo tooling, matching Dart 3.13+ standard practice.
+
+### Step 002 — Monorepo & Standalone Native Core Scaffold (2026-12-25, Phase 0)
+* **Actions:**
+  * Initialized root workspace (`pubspec.yaml`, `.gitignore`, `analysis_options.yaml`, `LICENSE`).
+  * Scaffolded core Flutter plugin `packages/native_prefetch` (`--platforms=android,ios`, org `dev.nativeprefetch`, iOS 15.0+, Android `minSdk = 24`) with modular `lib/src/{auth,cache,manifest,platform,policy,ui}`, `bin/doctor.dart`, and `pigeons/native_prefetch_api.dart`.
+  * Scaffolded isolated HTTP client adapter packages: `packages/native_prefetch_dio`, `packages/native_prefetch_http`, `packages/native_prefetch_rhttp`.
+  * Created standalone pure-Swift package `native/NativePrefetchCore` (`Package.swift`, `NativePrefetchCore.podspec`, Swift source + XCTest skeleton) with zero `Flutter.framework` dependency.
+  * Seeded `spec/canonicalization_vectors.json` with initial URL normalization and RFC 8785 JCS golden vectors.
+
+### Step 003 — Comprehensive Specification, Harness & Agent Guides (2026-12-25, Phase 0)
+* **Actions:**
+  * Authored comprehensive normative specification (relocated to [`docs/SPEC.md`](SPEC.md) in Step 005).
+  * Created this harness & verification tracker at [`docs/harness.md`](harness.md).
+  * Created root agent instructions (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`) and minimal `README.md`.
+
+### Step 004 — Phase 0 Workspace Verification (2026-12-25, Phase 0 — Exit Gate Passed)
+* **Verification Runs & Observed Outcomes:**
+  * `flutter pub get` — **PASS** (resolved Dart Pub Workspace across all 5 packages: `native_prefetch`, `native_prefetch_example`, `native_prefetch_dio` with `dio 5.11.1`, `native_prefetch_http` with `http 1.7.0`, `native_prefetch_rhttp` with `rhttp 0.19.0`).
+  * `flutter analyze packages/native_prefetch packages/native_prefetch_dio packages/native_prefetch_http packages/native_prefetch_rhttp` — **PASS** (`No issues found!`).
+  * `flutter test packages/native_prefetch/test` — **PASS** (`5/5` tests passed).
+  * `flutter test packages/native_prefetch_dio/test` — **PASS** (`1/1` test passed).
+  * `flutter test packages/native_prefetch_http/test` — **PASS** (`1/1` test passed).
+  * `flutter test packages/native_prefetch_rhttp/test` — **PASS** (`1/1` test passed).
+  * `dart run packages/native_prefetch/bin/doctor.dart` — **PASS** (CLI entry point executes cleanly).
+* **Status:** Phase 0 exit gate met. Ready to begin **Phase 1** (80+ conformance vectors in `spec/canonicalization_vectors.json`, Dart URL + RFC 8785 JCS canonicalizer, `NPF1` codec + AES-256-GCM decryptor, O(k) tag invalidator, and Pigeon schema).
+
+### Step 005 — Relocate `SPEC.md` into `docs/` & Initialize ADR Directory (2026-12-25, Phase 0)
+* **Actions:**
+  * Moved `SPEC.md` to [`docs/SPEC.md`](SPEC.md) and updated all cross-references in agent guides, READMEs, and source docstrings.
+  * Created [`docs/adr/`](adr/README.md) with an index, deviation-oriented template ([`0000-template.md`](adr/0000-template.md)), and foundational ADRs:
+    * [`ADR-0001`](adr/0001-atomic-npf-dropbox-over-sqlite-wal.md): Lock-free atomic `.npf` dropbox over shared SQLite WAL.
+    * [`ADR-0002`](adr/0002-standalone-native-prefetch-core-swift-package.md): Standalone pure-Swift `NativePrefetchCore` package (zero `Flutter.framework`).
+    * [`ADR-0003`](adr/0003-dart-pub-workspaces-monorepo.md): Native Dart Pub Workspaces for monorepo management.
+  * Updated `AGENTS.md`, `CLAUDE.md`, and `GEMINI.md` to mandate creating an ADR whenever implementation deviates from plan or resolves an unexpected constraint.
+* **Verification:** `flutter analyze` (`No issues found!`) and `flutter test` across all 4 packages (`5/5`, `1/1`, `1/1`, `1/1` passed).

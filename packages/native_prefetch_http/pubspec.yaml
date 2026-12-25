@@ -1,0 +1,21 @@
+name: native_prefetch_http
+description: "package:http adapter for native_prefetch zero-engine background HTTP prefetching."
+version: 0.1.0
+repository: https://github.com/behradkhadem/native_prefetch
+issue_tracker: https://github.com/behradkhadem/native_prefetch/issues
+resolution: workspace
+
+environment:
+  sdk: ^3.13.4
+  flutter: '>=3.24.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.2
+  native_prefetch: ^0.1.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
