@@ -2,6 +2,7 @@
   "$schema_version": "1.0.0",
   "description": "Shared cross-language conformance vectors for URL normalization, UTF-8 byte-order query sorting, RFC 8785 JCS JSON canonicalization, Vary header normalization, and final SHA-256 cache key computation. Verified identically across Dart, Swift, and Kotlin.",
   "canonical_key_format": "hex(SHA256(utf8(\"$METHOD|$NORMALIZED_URL|$BODY_SHA256|$VARY_STRING|$USER_SCOPE\")))",
+  "vector_count": 86,
   "vectors": [
     {
       "id": "url_scheme_host_default_port_https",
@@ -20,7 +21,9 @@
         "normalizedUrl": "https://api.example.com/v1/Feed/Items/42?a=1&b=2",
         "bodySha256": "",
         "varyString": "",
-        "userScope": "anonymous"
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/v1/Feed/Items/42?a=1&b=2|||anonymous",
+        "cacheKey": "757919dce49fdcb618e37f5d8e9cc3d3d7cc113941c43bb864d3fbf2af92047b"
       }
     },
     {
@@ -40,7 +43,845 @@
         "normalizedUrl": "http://localhost:8080/",
         "bodySha256": "",
         "varyString": "",
-        "userScope": "anonymous"
+        "userScope": "anonymous",
+        "canonicalString": "HEAD|http://localhost:8080/|||anonymous",
+        "cacheKey": "defb73b760bd14936cb8902c18b6654937fbf8e99e1aadd6cb515e6357b7dcdc"
+      }
+    },
+    {
+      "id": "url_http_default_port_80_stripped",
+      "category": "url_normalization",
+      "input": {
+        "method": "GET",
+        "url": "HTTP://Example.ORG:80/api/v1/",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "http://example.org/api/v1",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|http://example.org/api/v1|||anonymous",
+        "cacheKey": "086b18e3bcce1166b58ba77201588a7fd1b37a7ee4b60d5f4615944789413207"
+      }
+    },
+    {
+      "id": "url_https_non_default_port_80_preserved",
+      "category": "url_normalization",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com:80/status",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com:80/status",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com:80/status|||anonymous",
+        "cacheKey": "c41647bf98d79d45499061d214b1e5089a16bafd1cd96f682bda2bab472a1039"
+      }
+    },
+    {
+      "id": "url_http_non_default_port_443_preserved",
+      "category": "url_normalization",
+      "input": {
+        "method": "GET",
+        "url": "http://api.example.com:443/status",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "http://api.example.com:443/status",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|http://api.example.com:443/status|||anonymous",
+        "cacheKey": "fae3d643b728386b44a014f6d68d316bba9c713648024eed4d7a2df7a604a334"
+      }
+    },
+    {
+      "id": "url_https_custom_port_8443_preserved",
+      "category": "url_normalization",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com:8443/v2/items/",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com:8443/v2/items",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com:8443/v2/items|||anonymous",
+        "cacheKey": "16829969928757a91cd650343795beac9f48ff2ffb69c84b25afc154cd521c44"
+      }
+    },
+    {
+      "id": "url_empty_path_becomes_root_slash",
+      "category": "url_normalization",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/|||anonymous",
+        "cacheKey": "a3fc0efbfe9647e30cca9017cbf0b3cdada66d4315c0523c32c1a29d41d3bf4b"
+      }
+    },
+    {
+      "id": "url_root_slash_preserved",
+      "category": "url_normalization",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/|||anonymous",
+        "cacheKey": "a3fc0efbfe9647e30cca9017cbf0b3cdada66d4315c0523c32c1a29d41d3bf4b"
+      }
+    },
+    {
+      "id": "url_multiple_slashes_collapsed_to_root",
+      "category": "url_normalization",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com////",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/|||anonymous",
+        "cacheKey": "a3fc0efbfe9647e30cca9017cbf0b3cdada66d4315c0523c32c1a29d41d3bf4b"
+      }
+    },
+    {
+      "id": "url_consecutive_slashes_collapsed",
+      "category": "url_normalization",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/a///b//c///",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/a/b/c",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/a/b/c|||anonymous",
+        "cacheKey": "e2db8a931b59eb43cf28a95bb638ccfd1347b8f6bee4c3d8056e20da694f2bcb"
+      }
+    },
+    {
+      "id": "url_single_dot_segments_removed",
+      "category": "url_normalization",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/./a/./b/./",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/a/b",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/a/b|||anonymous",
+        "cacheKey": "a3fe7ca9bb4e007254c666df854a1ad0257483bb8e793eb548d4858cfe1c46d3"
+      }
+    },
+    {
+      "id": "url_double_dot_segments_resolved",
+      "category": "url_normalization",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/a/b/c/../../d",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/a/d",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/a/d|||anonymous",
+        "cacheKey": "c52c5f216b20c4b1af20180c25b144c683ad9614e3a2573e9899974cadc5deea"
+      }
+    },
+    {
+      "id": "url_double_dot_past_root_clamped",
+      "category": "url_normalization",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/../../../v1/users",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/v1/users",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/v1/users|||anonymous",
+        "cacheKey": "0c3b2510573a2ebcf00026aecc476bfe69755fcdee31be3693e742371d707383"
+      }
+    },
+    {
+      "id": "url_double_dot_back_to_root",
+      "category": "url_normalization",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/a/b/../..",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/|||anonymous",
+        "cacheKey": "a3fc0efbfe9647e30cca9017cbf0b3cdada66d4315c0523c32c1a29d41d3bf4b"
+      }
+    },
+    {
+      "id": "url_path_case_preserved",
+      "category": "url_normalization",
+      "input": {
+        "method": "GET",
+        "url": "https://API.Example.COM/Users/CamelCase/ID_123",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/Users/CamelCase/ID_123",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/Users/CamelCase/ID_123|||anonymous",
+        "cacheKey": "e2f849aceb4a0412ac3cc00066eb8b25a2dcdf4660964657d899789836848028"
+      }
+    },
+    {
+      "id": "url_fragment_stripped",
+      "category": "url_normalization",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/docs/intro#section-2",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/docs/intro",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/docs/intro|||anonymous",
+        "cacheKey": "b8fec788707f4ebd18b5d03bdb473fe83adcc8c3f14cc1791cf8ce1eb8eb2dbd"
+      }
+    },
+    {
+      "id": "url_fragment_with_query_like_chars_stripped",
+      "category": "url_normalization",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/items?x=1#?y=2&z=3",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/items?x=1",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/items?x=1|||anonymous",
+        "cacheKey": "b0cd14f1b35e7b47bba45189dca61014a4c0b8f2e3de75cf2b29d44f92e89d67"
+      }
+    },
+    {
+      "id": "url_empty_query_question_mark_removed",
+      "category": "url_normalization",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/items?",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/items",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/items|||anonymous",
+        "cacheKey": "2a7d75955574f72e68869259c1edb2fd2c3042f9d56182285511ebfd9fb3dddb"
+      }
+    },
+    {
+      "id": "url_ipv4_host_with_port",
+      "category": "url_normalization",
+      "input": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8080/health/",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "http://127.0.0.1:8080/health",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|http://127.0.0.1:8080/health|||anonymous",
+        "cacheKey": "ea928d74f6cf31966585481ac4e1934a290a2a4a170e8d9cec31d7cc4d5359d3"
+      }
+    },
+    {
+      "id": "url_ipv6_host_default_and_custom_port",
+      "category": "url_normalization",
+      "input": {
+        "method": "GET",
+        "url": "https://[2001:DB8::1]:443/v1/ping",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://[2001:db8::1]/v1/ping",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://[2001:db8::1]/v1/ping|||anonymous",
+        "cacheKey": "09f5cb8d90ac24245f494b91a4893a28eca2b9f6a79605e5f11fed8a00d1279f"
+      }
+    },
+    {
+      "id": "query_basic_ascii_sort",
+      "category": "query_sorting",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/search?z=1&a=2&m=3",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/search?a=2&m=3&z=1",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/search?a=2&m=3&z=1|||anonymous",
+        "cacheKey": "90dc49e581754771832defe818d9eadf64a3418beebfd7ee70d43bbd32c79f32"
+      }
+    },
+    {
+      "id": "query_uppercase_before_lowercase_utf8",
+      "category": "query_sorting",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/search?a=1&Z=2&B=3&b=4",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/search?B=3&Z=2&a=1&b=4",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/search?B=3&Z=2&a=1&b=4|||anonymous",
+        "cacheKey": "60b55c3487b54ca9a1a2a6fef06e8c68795a8fe21bcfd6ebb22859c69ca64763"
+      }
+    },
+    {
+      "id": "query_duplicate_keys_sorted_by_value",
+      "category": "query_sorting",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/items?tag=zebra&tag=alpha&tag=Beta",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/items?tag=Beta&tag=alpha&tag=zebra",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/items?tag=Beta&tag=alpha&tag=zebra|||anonymous",
+        "cacheKey": "23f97dd7aa9de0c4eac6b6ffb1679d011804be83b68e42cf397ac3e04104848a"
+      }
+    },
+    {
+      "id": "query_key_without_equals_gets_empty_value",
+      "category": "query_sorting",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/items?flag&a=1",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/items?a=1&flag=",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/items?a=1&flag=|||anonymous",
+        "cacheKey": "10da9145d01175bc759e72f2606fb19c1c394fa994e78beb502762623d63f086"
+      }
+    },
+    {
+      "id": "query_empty_value_preserved",
+      "category": "query_sorting",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/items?b=&a=1",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/items?a=1&b=",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/items?a=1&b=|||anonymous",
+        "cacheKey": "8a42c79db81197409e139185ea697ae36dd2e6921e5fa2388b7d793b603ccccf"
+      }
+    },
+    {
+      "id": "query_value_containing_equals_splits_on_first",
+      "category": "query_sorting",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/items?token=abc==&a=1",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/items?a=1&token=abc%3D%3D",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/items?a=1&token=abc%3D%3D|||anonymous",
+        "cacheKey": "0cd54ec2ad2063a06556ba6af84df79ce6d2c12c4422b3f6a56a8c900e8f1552"
+      }
+    },
+    {
+      "id": "query_literal_plus_encoded_as_percent2B",
+      "category": "query_sorting",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/search?q=a+b",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/search?q=a%2Bb",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/search?q=a%2Bb|||anonymous",
+        "cacheKey": "437c4584362ad39f0e9ae6d2815d3458b9a17d475ffcca6872c669cc806dfc14"
+      }
+    },
+    {
+      "id": "query_space_percent20_uppercase_preserved",
+      "category": "query_sorting",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/search?q=hello%20world",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/search?q=hello%20world",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/search?q=hello%20world|||anonymous",
+        "cacheKey": "3d6cf635ab43f35925c2720e2cc54e1e69026666736bfd7923575fea689dcf90"
+      }
+    },
+    {
+      "id": "query_lowercase_hex_normalized_to_uppercase",
+      "category": "query_sorting",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/search?path=%2fa%2fb%3fc%3d1",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/search?path=%2Fa%2Fb%3Fc%3D1",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/search?path=%2Fa%2Fb%3Fc%3D1|||anonymous",
+        "cacheKey": "b3cd020a6b197677d48cab1cd51d7f32bf125131957c91f6a40fdaed1e401bc5"
+      }
+    },
+    {
+      "id": "query_rfc3986_unreserved_decoded_not_reencoded",
+      "category": "query_sorting",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/search?k=%41%7A%30%2D%2E%5F%7E",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/search?k=Az0-._~",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/search?k=Az0-._~|||anonymous",
+        "cacheKey": "50f9f51390a9e023b41b9bcd445f4a00e893d367958783a3baff712f44332250"
+      }
+    },
+    {
+      "id": "query_reserved_delimiters_percent_encoded",
+      "category": "query_sorting",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/search?v=a:b/c@d!e",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/search?v=a%3Ab%2Fc%40d%21e",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/search?v=a%3Ab%2Fc%40d%21e|||anonymous",
+        "cacheKey": "f03db919a547bcb8ae0fccdb678039bf2dbbd5dea1a182f82b93f103bd5680fe"
+      }
+    },
+    {
+      "id": "query_utf8_multibyte_percent_encoded_and_sorted",
+      "category": "query_sorting",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/search?%C3%A9=2&a=1&%E2%9C%93=3",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/search?%C3%A9=2&%E2%9C%93=3&a=1",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/search?%C3%A9=2&%E2%9C%93=3&a=1|||anonymous",
+        "cacheKey": "8450476efc937e3cfa838e2b62b6d4af94701f5e8dd4844813c8e7ad53518720"
+      }
+    },
+    {
+      "id": "query_raw_unicode_encoded_to_uppercase_utf8_percent",
+      "category": "query_sorting",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/search?city=München&emoji=😀",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/search?city=M%C3%BCnchen&emoji=%F0%9F%98%80",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/search?city=M%C3%BCnchen&emoji=%F0%9F%98%80|||anonymous",
+        "cacheKey": "b277e6a53863baf2e25b2b2ac82b4efb4eb19d45ae7bffe000c3c0285306c458"
+      }
+    },
+    {
+      "id": "query_percent_encoded_key_sorts_before_ascii_letter",
+      "category": "query_sorting",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/search?a=1&%20=2&0=3",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/search?%20=2&0=3&a=1",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/search?%20=2&0=3&a=1|||anonymous",
+        "cacheKey": "3c7182f75173b163a1fccbe913be3e7d63e7fc76ce5042b9886124b813b1d5bb"
+      }
+    },
+    {
+      "id": "query_digits_before_uppercase_before_underscore_before_lowercase",
+      "category": "query_sorting",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/s?a=1&_=2&A=3&0=4&-=5",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/s?-=5&0=4&A=3&_=2&a=1",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/s?-=5&0=4&A=3&_=2&a=1|||anonymous",
+        "cacheKey": "2e0d74712a65117d457571500df8a1b7fa28b5ae31a3b0de937f3cff4bad1ced"
+      }
+    },
+    {
+      "id": "query_tilde_sorts_after_lowercase_z",
+      "category": "query_sorting",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/s?~=1&z=2",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/s?z=2&~=1",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/s?z=2&~=1|||anonymous",
+        "cacheKey": "09340e05909658b7b60f0d65a09d71aee48da46c102d451651fa20b238e98abe"
+      }
+    },
+    {
+      "id": "query_duplicate_keys_with_empty_and_nonempty_values",
+      "category": "query_sorting",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/s?k=b&k=&k=a",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/s?k=&k=a&k=b",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/s?k=&k=a&k=b|||anonymous",
+        "cacheKey": "636a87a9d703323e2ef187fe8107dea7a75e4daa0ffac980fc9a2bd8692c68bd"
+      }
+    },
+    {
+      "id": "query_extra_ampersands_ignored",
+      "category": "query_sorting",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/s?&&b=2&&a=1&",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/s?a=1&b=2",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/s?a=1&b=2|||anonymous",
+        "cacheKey": "0c7bb140147bd7651385f6ae9741834accb6049791bd460b222bced44a00f075"
+      }
+    },
+    {
+      "id": "query_encoded_key_prefix_order",
+      "category": "query_sorting",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/s?ab=1&a=2&aa=3",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/s?a=2&aa=3&ab=1",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/s?a=2&aa=3&ab=1|||anonymous",
+        "cacheKey": "66fa2aea0ba889a38f63a61a6aeddbad31420a06f14fe1f9f783fcde4db70f59"
+      }
+    },
+    {
+      "id": "query_percent_literal_double_encoded",
+      "category": "query_sorting",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/s?p=%2520",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/s?p=%2520",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/s?p=%2520|||anonymous",
+        "cacheKey": "eff5cb6ef2fbd9e630cca18a384a71efbd25ee860e045c1f37c294077ab43650"
       }
     },
     {
@@ -49,9 +890,12 @@
       "input": {
         "method": "POST",
         "url": "https://api.example.com/graphql",
-        "body": "{\"b\":1.0,\"a\":-0.0,\"flag\":true,\"slash\":\"a/b\",\"\uFFFD\":2,\"\uD83D\uDE00\":1}",
+        "body": "{\"b\":1.0,\"a\":-0.0,\"flag\":true,\"slash\":\"a/b\",\"�\":2,\"😀\":1}",
         "contentType": "application/json; charset=utf-8",
-        "varyHeaders": ["Accept-Language", "X-Tenant-Id"],
+        "varyHeaders": [
+          "Accept-Language",
+          "X-Tenant-Id"
+        ],
         "requestHeaders": {
           "accept-language": "  en-US  ",
           "x-tenant-id": "tenant   42"
@@ -61,10 +905,1102 @@
       "expected": {
         "method": "POST",
         "normalizedUrl": "https://api.example.com/graphql",
-        "jcsCanonicalBody": "{\"a\":0,\"b\":1,\"flag\":true,\"slash\":\"a/b\",\"\uD83D\uDE00\":1,\"\uFFFD\":2}",
+        "jcsCanonicalBody": "{\"a\":0,\"b\":1,\"flag\":true,\"slash\":\"a/b\",\"😀\":1,\"�\":2}",
+        "bodySha256": "2aed1dcd9f9c291f43ae5c44aeb34e42f51101323e278bfe293009265af3fb63",
         "varyString": "accept-language=en-US;x-tenant-id=tenant 42",
-        "userScope": "anonymous"
+        "userScope": "anonymous",
+        "canonicalString": "POST|https://api.example.com/graphql|2aed1dcd9f9c291f43ae5c44aeb34e42f51101323e278bfe293009265af3fb63|accept-language=en-US;x-tenant-id=tenant 42|anonymous",
+        "cacheKey": "c57b0b6a185cb6ed021c26211953abb71fdb7ffbbe541d116174a61f50985c5b"
+      }
+    },
+    {
+      "id": "jcs_rfc8785_section_323_sorting_example",
+      "category": "rfc8785_jcs",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.com/jcs",
+        "body": "{\"\\r\":\"Carriage Return\",\"1\":\"One\",\"b\":\"Two\",\"\":\"Control\",\"😀\":\"Emoji\",\"ö\":\"Latin Small Letter O With Diaeresis\",\"דּ\":\"Hebrew Letter Dalet With Dagesh\"}",
+        "contentType": "application/json",
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "POST",
+        "normalizedUrl": "https://api.example.com/jcs",
+        "jcsCanonicalBody": "{\"\\r\":\"Carriage Return\",\"1\":\"One\",\"b\":\"Two\",\"\":\"Control\",\"ö\":\"Latin Small Letter O With Diaeresis\",\"😀\":\"Emoji\",\"דּ\":\"Hebrew Letter Dalet With Dagesh\"}",
+        "bodySha256": "5af644beabd0eb768e1568bd66b0b046b58913cfc776a4fc4b1bb401723ae399",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "POST|https://api.example.com/jcs|5af644beabd0eb768e1568bd66b0b046b58913cfc776a4fc4b1bb401723ae399||anonymous",
+        "cacheKey": "6a274fb43b52ad1f9d3bd70fc8b285d990380582c0e86c489c02210fff1cea52"
+      }
+    },
+    {
+      "id": "jcs_surrogate_pair_before_e000_private_use",
+      "category": "rfc8785_jcs",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.com/jcs",
+        "body": "{\"\":1,\"🚀\":2,\"퟿\":3}",
+        "contentType": "application/json",
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "POST",
+        "normalizedUrl": "https://api.example.com/jcs",
+        "jcsCanonicalBody": "{\"퟿\":3,\"🚀\":2,\"\":1}",
+        "bodySha256": "854b18d66ac4e1a7a1b095ac58d3da610d53db59fb8af367a1686c713c1ffa26",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "POST|https://api.example.com/jcs|854b18d66ac4e1a7a1b095ac58d3da610d53db59fb8af367a1686c713c1ffa26||anonymous",
+        "cacheKey": "79a150277dc209074246e724789c5cd02329084ae3f7fcf8aaa357bb264ec401"
+      }
+    },
+    {
+      "id": "jcs_nested_objects_and_arrays_order",
+      "category": "rfc8785_jcs",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.com/jcs",
+        "body": "{\"z\":[{\"b\":2,\"a\":1},{\"d\":4,\"c\":3}],\"a\":{\"y\":null,\"x\":false}}",
+        "contentType": "application/json",
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "POST",
+        "normalizedUrl": "https://api.example.com/jcs",
+        "jcsCanonicalBody": "{\"a\":{\"x\":false,\"y\":null},\"z\":[{\"a\":1,\"b\":2},{\"c\":3,\"d\":4}]}",
+        "bodySha256": "32851caa136dad5dd4d9c127dca61f3dc8e4100f451212545c134b4e69c7a59d",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "POST|https://api.example.com/jcs|32851caa136dad5dd4d9c127dca61f3dc8e4100f451212545c134b4e69c7a59d||anonymous",
+        "cacheKey": "12739741fe9e2a910ff01131f2adf1b450a005c6c414e02476c7069b09461083"
+      }
+    },
+    {
+      "id": "jcs_empty_object_and_empty_array",
+      "category": "rfc8785_jcs",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.com/jcs",
+        "body": " { \"arr\" : [ ] , \"obj\" : { } } ",
+        "contentType": "application/json",
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "POST",
+        "normalizedUrl": "https://api.example.com/jcs",
+        "jcsCanonicalBody": "{\"arr\":[],\"obj\":{}}",
+        "bodySha256": "7c557880ceed861401b04be6735c9708e326427e072562fd259da6f6a2612b96",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "POST|https://api.example.com/jcs|7c557880ceed861401b04be6735c9708e326427e072562fd259da6f6a2612b96||anonymous",
+        "cacheKey": "08c1f10c4f4f3b2e4e5712b234956621a005b55a4af0e223675a25a78c942b48"
+      }
+    },
+    {
+      "id": "jcs_number_negative_zero_and_positive_zero",
+      "category": "rfc8785_jcs",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.com/jcs",
+        "body": "{\"neg\":-0.0,\"pos\":0.0,\"int\":0}",
+        "contentType": "application/json",
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "POST",
+        "normalizedUrl": "https://api.example.com/jcs",
+        "jcsCanonicalBody": "{\"int\":0,\"neg\":0,\"pos\":0}",
+        "bodySha256": "9fcd63b1c9e5ba79f9b95fc16fb3ea5f337279f27efd7437fd76f22db502ef51",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "POST|https://api.example.com/jcs|9fcd63b1c9e5ba79f9b95fc16fb3ea5f337279f27efd7437fd76f22db502ef51||anonymous",
+        "cacheKey": "b24281e6dd5a74b4e472a46f0b08a493a347cc976d1014dd965a2d74ef99ceac"
+      }
+    },
+    {
+      "id": "jcs_number_1e20_fixed_and_1e21_scientific",
+      "category": "rfc8785_jcs",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.com/jcs",
+        "body": "{\"a\":1e20,\"b\":1e21}",
+        "contentType": "application/json",
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "POST",
+        "normalizedUrl": "https://api.example.com/jcs",
+        "jcsCanonicalBody": "{\"a\":100000000000000000000,\"b\":1e+21}",
+        "bodySha256": "b5d389acf8c08c5a36e8ee384ba429bdff5969e25b591c6cceb756336e0e510d",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "POST|https://api.example.com/jcs|b5d389acf8c08c5a36e8ee384ba429bdff5969e25b591c6cceb756336e0e510d||anonymous",
+        "cacheKey": "c2936175ee549a67942455afaa932e5c0c79a7d952dface05627bba31e2a69a8"
+      }
+    },
+    {
+      "id": "jcs_number_1e_minus_6_fixed_and_1e_minus_7_scientific",
+      "category": "rfc8785_jcs",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.com/jcs",
+        "body": "{\"a\":1e-6,\"b\":1e-7}",
+        "contentType": "application/json",
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "POST",
+        "normalizedUrl": "https://api.example.com/jcs",
+        "jcsCanonicalBody": "{\"a\":0.000001,\"b\":1e-7}",
+        "bodySha256": "dbaa36b84d8229460cfb838ead61afff677aa0c5c1526e2b1d7e111ea69def5b",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "POST|https://api.example.com/jcs|dbaa36b84d8229460cfb838ead61afff677aa0c5c1526e2b1d7e111ea69def5b||anonymous",
+        "cacheKey": "b848f3c0180dfceb753015e9cac44c54307c09478e44bef4dda08c78784036d1"
+      }
+    },
+    {
+      "id": "jcs_number_rfc8785_appendix_b_samples",
+      "category": "rfc8785_jcs",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.com/jcs",
+        "body": "{\"n1\":333333333.33333329,\"n2\":1E30,\"n3\":4.50,\"n4\":2e-3,\"n5\":0.000000000000000000000000001}",
+        "contentType": "application/json",
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "POST",
+        "normalizedUrl": "https://api.example.com/jcs",
+        "jcsCanonicalBody": "{\"n1\":333333333.3333333,\"n2\":1e+30,\"n3\":4.5,\"n4\":0.002,\"n5\":1e-27}",
+        "bodySha256": "115dacd42e67d0e68b08b6eb353567af99792972394e6f0243a06ac93edce204",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "POST|https://api.example.com/jcs|115dacd42e67d0e68b08b6eb353567af99792972394e6f0243a06ac93edce204||anonymous",
+        "cacheKey": "2b69bb0812aea63a6cff28a8686fb743d1914a775787c8d15ab5d637ac9a3d2c"
+      }
+    },
+    {
+      "id": "jcs_number_ieee754_extremes",
+      "category": "rfc8785_jcs",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.com/jcs",
+        "body": "{\"max\":1.7976931348623157e+308,\"minSubnormal\":5e-324}",
+        "contentType": "application/json",
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "POST",
+        "normalizedUrl": "https://api.example.com/jcs",
+        "jcsCanonicalBody": "{\"max\":1.7976931348623157e+308,\"minSubnormal\":5e-324}",
+        "bodySha256": "de0ce2923448223712c49ea127737582e1c48f75255fef4ef77a242ddfb2f88c",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "POST|https://api.example.com/jcs|de0ce2923448223712c49ea127737582e1c48f75255fef4ef77a242ddfb2f88c||anonymous",
+        "cacheKey": "463d16561eacb7ea81776829b7d23c306164661aca51fd8b5311d3b2c65522e9"
+      }
+    },
+    {
+      "id": "jcs_number_negative_integers_and_floats",
+      "category": "rfc8785_jcs",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.com/jcs",
+        "body": "{\"a\":-1.0,\"b\":-42,\"c\":-0.5,\"d\":-1e21,\"e\":-1e-7}",
+        "contentType": "application/json",
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "POST",
+        "normalizedUrl": "https://api.example.com/jcs",
+        "jcsCanonicalBody": "{\"a\":-1,\"b\":-42,\"c\":-0.5,\"d\":-1e+21,\"e\":-1e-7}",
+        "bodySha256": "80b935cb6190c068f9f849b57c44d25774eb52cb1ad42839c72bd1f5230cd1dc",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "POST|https://api.example.com/jcs|80b935cb6190c068f9f849b57c44d25774eb52cb1ad42839c72bd1f5230cd1dc||anonymous",
+        "cacheKey": "3f4caf0d2762c61dd501173076a445eae50fc44485cdb075ceea294947d5f009"
+      }
+    },
+    {
+      "id": "jcs_number_max_safe_integer",
+      "category": "rfc8785_jcs",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.com/jcs",
+        "body": "{\"maxSafe\":9007199254740991,\"minSafe\":-9007199254740991}",
+        "contentType": "application/json",
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "POST",
+        "normalizedUrl": "https://api.example.com/jcs",
+        "jcsCanonicalBody": "{\"maxSafe\":9007199254740991,\"minSafe\":-9007199254740991}",
+        "bodySha256": "538f81d340304a9ce7e4a539ba7637a425a4e271d0110b903f48b459fb5ad1c3",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "POST|https://api.example.com/jcs|538f81d340304a9ce7e4a539ba7637a425a4e271d0110b903f48b459fb5ad1c3||anonymous",
+        "cacheKey": "36352c4241413f676b408fb83c0bef6fc795744d23d294f31a2b4d0dc492c4df"
+      }
+    },
+    {
+      "id": "jcs_string_slash_not_escaped",
+      "category": "rfc8785_jcs",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.com/jcs",
+        "body": "{\"url\":\"https:\\/\\/api.example.com\\/v1\\/feed\"}",
+        "contentType": "application/json",
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "POST",
+        "normalizedUrl": "https://api.example.com/jcs",
+        "jcsCanonicalBody": "{\"url\":\"https://api.example.com/v1/feed\"}",
+        "bodySha256": "b56ecbceb7f21e187c2713ec72e1189e528267e0aeadece5e07894f7c37b80dc",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "POST|https://api.example.com/jcs|b56ecbceb7f21e187c2713ec72e1189e528267e0aeadece5e07894f7c37b80dc||anonymous",
+        "cacheKey": "b6398687a5a6c10bea70d98304787d2ab2d795f15f0c3867a2fa765010a3156e"
+      }
+    },
+    {
+      "id": "jcs_string_standard_escapes",
+      "category": "rfc8785_jcs",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.com/jcs",
+        "body": "{\"s\":\"\\\"\\\\\\b\\f\\n\\r\\t\"}",
+        "contentType": "application/json",
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "POST",
+        "normalizedUrl": "https://api.example.com/jcs",
+        "jcsCanonicalBody": "{\"s\":\"\\\"\\\\\\b\\f\\n\\r\\t\"}",
+        "bodySha256": "b8a820fee44f5e71f6736e14fb2d82bcf1fb169f0c48cac32d32ccc0c4a98b51",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "POST|https://api.example.com/jcs|b8a820fee44f5e71f6736e14fb2d82bcf1fb169f0c48cac32d32ccc0c4a98b51||anonymous",
+        "cacheKey": "743a63491f8d37e98d805919d4ca2becb99d31f40cbaf5aac0560cb7e9e5b1df"
+      }
+    },
+    {
+      "id": "jcs_string_control_chars_lowercase_u00xx",
+      "category": "rfc8785_jcs",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.com/jcs",
+        "body": "{\"c\":\"\\u0000\\u000B\\u001F\\u000E\"}",
+        "contentType": "application/json",
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "POST",
+        "normalizedUrl": "https://api.example.com/jcs",
+        "jcsCanonicalBody": "{\"c\":\"\\u0000\\u000b\\u001f\\u000e\"}",
+        "bodySha256": "bd1545c0377b1c8036895964709b282a4b8a556284687289ecce953e450a670f",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "POST|https://api.example.com/jcs|bd1545c0377b1c8036895964709b282a4b8a556284687289ecce953e450a670f||anonymous",
+        "cacheKey": "8a22aba843d54a660aa32d122aecfec17003ba230a70c468f0c71db14afe2909"
+      }
+    },
+    {
+      "id": "jcs_string_unicode_escape_decoded_to_raw_utf8",
+      "category": "rfc8785_jcs",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.com/jcs",
+        "body": "{\"euro\":\"\\u20AC\",\"smile\":\"\\uD83D\\uDE00\"}",
+        "contentType": "application/json",
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "POST",
+        "normalizedUrl": "https://api.example.com/jcs",
+        "jcsCanonicalBody": "{\"euro\":\"€\",\"smile\":\"😀\"}",
+        "bodySha256": "1526dd53b476dba109d2420da1e8a55d85768d371f76a8f60a94f770c22435ba",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "POST|https://api.example.com/jcs|1526dd53b476dba109d2420da1e8a55d85768d371f76a8f60a94f770c22435ba||anonymous",
+        "cacheKey": "36148f1b2ca0d71b4aa6ea14d919266dbe82fcf833d573b40c5aab1ec207bfbd"
+      }
+    },
+    {
+      "id": "jcs_booleans_and_ints_distinct",
+      "category": "rfc8785_jcs",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.com/jcs",
+        "body": "{\"b1\":true,\"b0\":false,\"i1\":1,\"i0\":0}",
+        "contentType": "application/json",
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "POST",
+        "normalizedUrl": "https://api.example.com/jcs",
+        "jcsCanonicalBody": "{\"b0\":false,\"b1\":true,\"i0\":0,\"i1\":1}",
+        "bodySha256": "6ff4f8c1b845a5a42944659376046419b393cea18e0751f6119951fb50f58c62",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "POST|https://api.example.com/jcs|6ff4f8c1b845a5a42944659376046419b393cea18e0751f6119951fb50f58c62||anonymous",
+        "cacheKey": "fcc44e9afbc8fffc60f8da6c8c3cf33baf355bb9c08120970ac18bda3751e832"
+      }
+    },
+    {
+      "id": "jcs_root_array_payload",
+      "category": "rfc8785_jcs",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.com/batch",
+        "body": "[ { \"b\" : 2 , \"a\" : 1 } , 3.0 , \"hi/there\" ]",
+        "contentType": "application/json",
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "POST",
+        "normalizedUrl": "https://api.example.com/batch",
+        "jcsCanonicalBody": "[{\"a\":1,\"b\":2},3,\"hi/there\"]",
+        "bodySha256": "22b3a016d8953c4bd34ded7fec06e15a5185e49a2fc9e19cfd4467f95d72bc2d",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "POST|https://api.example.com/batch|22b3a016d8953c4bd34ded7fec06e15a5185e49a2fc9e19cfd4467f95d72bc2d||anonymous",
+        "cacheKey": "965b2d9c79429475192f3e999c0f97e034c9d9d2c0a022672263f7a9ecc94336"
+      }
+    },
+    {
+      "id": "jcs_root_primitive_string",
+      "category": "rfc8785_jcs",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.com/echo",
+        "body": "\"hello\\/world\"",
+        "contentType": "application/json",
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "POST",
+        "normalizedUrl": "https://api.example.com/echo",
+        "jcsCanonicalBody": "\"hello/world\"",
+        "bodySha256": "3c252c57c0a1d69f03f9c3d51fa4a48890b58b554ad36fc9a115916616a578ff",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "POST|https://api.example.com/echo|3c252c57c0a1d69f03f9c3d51fa4a48890b58b554ad36fc9a115916616a578ff||anonymous",
+        "cacheKey": "0b9a3569feffc7bf260bdfd4f6ac9f63b566d786075948a62e5a0ab9eec73545"
+      }
+    },
+    {
+      "id": "jcs_vnd_plus_json_content_type",
+      "category": "rfc8785_jcs",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.com/resources",
+        "body": "{\"b\":2,\"a\":1}",
+        "contentType": "application/vnd.api+json; charset=UTF-8",
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "POST",
+        "normalizedUrl": "https://api.example.com/resources",
+        "jcsCanonicalBody": "{\"a\":1,\"b\":2}",
+        "bodySha256": "43258cff783fe7036d8a43033f830adfc60ec037382473548ac742b888292777",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "POST|https://api.example.com/resources|43258cff783fe7036d8a43033f830adfc60ec037382473548ac742b888292777||anonymous",
+        "cacheKey": "95f63043e102270150187d02a9ce58518e3b954c3bbe9bff1837c91ee1e83de3"
+      }
+    },
+    {
+      "id": "jcs_uppercase_content_type_matched",
+      "category": "rfc8785_jcs",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.com/resources",
+        "body": "{\"b\":2,\"a\":1}",
+        "contentType": "APPLICATION/JSON",
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "POST",
+        "normalizedUrl": "https://api.example.com/resources",
+        "jcsCanonicalBody": "{\"a\":1,\"b\":2}",
+        "bodySha256": "43258cff783fe7036d8a43033f830adfc60ec037382473548ac742b888292777",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "POST|https://api.example.com/resources|43258cff783fe7036d8a43033f830adfc60ec037382473548ac742b888292777||anonymous",
+        "cacheKey": "95f63043e102270150187d02a9ce58518e3b954c3bbe9bff1837c91ee1e83de3"
+      }
+    },
+    {
+      "id": "jcs_problem_plus_json_content_type",
+      "category": "rfc8785_jcs",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.com/problem",
+        "body": "{\"title\":\"err\",\"status\":400.0}",
+        "contentType": "application/problem+json",
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "POST",
+        "normalizedUrl": "https://api.example.com/problem",
+        "jcsCanonicalBody": "{\"status\":400,\"title\":\"err\"}",
+        "bodySha256": "3b6510e403276c528b31cc2a12f9d84b768ca41d6f8de616a7f1451f3333152c",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "POST|https://api.example.com/problem|3b6510e403276c528b31cc2a12f9d84b768ca41d6f8de616a7f1451f3333152c||anonymous",
+        "cacheKey": "49f6ec62bc9fccee90159e47721dabb5f4440f1762494327bc9594f9c85718a2"
+      }
+    },
+    {
+      "id": "jcs_non_json_post_hashes_raw_bytes",
+      "category": "rfc8785_jcs",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.com/form",
+        "body": "b=2&a=1",
+        "contentType": "application/x-www-form-urlencoded",
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "POST",
+        "normalizedUrl": "https://api.example.com/form",
+        "bodySha256": "a746b90cddac3e075db2f0c7b65aa5d09a354bef1562352d9dab3156d1142834",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "POST|https://api.example.com/form|a746b90cddac3e075db2f0c7b65aa5d09a354bef1562352d9dab3156d1142834||anonymous",
+        "cacheKey": "ef98629bfa485cf8271193e838f9012c198f4b59205c63c19f63829874cbf975"
+      }
+    },
+    {
+      "id": "jcs_post_with_null_content_type_hashes_raw_bytes",
+      "category": "rfc8785_jcs",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.com/raw",
+        "body": "{\"b\":2,\"a\":1}",
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "POST",
+        "normalizedUrl": "https://api.example.com/raw",
+        "bodySha256": "3fb75453225c732a76b7899ea2096dda1455189c89817239732182f73fe5a09f",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "POST|https://api.example.com/raw|3fb75453225c732a76b7899ea2096dda1455189c89817239732182f73fe5a09f||anonymous",
+        "cacheKey": "49b93e2f8aa589565c631e132d6b4fc0756829151c28a1f5e2bbfa0e30211853"
+      }
+    },
+    {
+      "id": "jcs_post_empty_body_yields_empty_hash",
+      "category": "rfc8785_jcs",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.com/empty",
+        "body": "",
+        "contentType": "application/json",
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "POST",
+        "normalizedUrl": "https://api.example.com/empty",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "POST|https://api.example.com/empty|||anonymous",
+        "cacheKey": "e1e75305ac256d019f3440e03e4409d7c985b81488c3f17961e5abcf7e873f0d"
+      }
+    },
+    {
+      "id": "jcs_get_ignores_body_and_content_type",
+      "category": "rfc8785_jcs",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/items",
+        "body": "{\"ignored\":true}",
+        "contentType": "application/json",
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/items",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/items|||anonymous",
+        "cacheKey": "2a7d75955574f72e68869259c1edb2fd2c3042f9d56182285511ebfd9fb3dddb"
+      }
+    },
+    {
+      "id": "vary_single_header_trimmed",
+      "category": "vary_headers",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/feed",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [
+          "Accept-Language"
+        ],
+        "requestHeaders": {
+          "Accept-Language": "  en-US, en;q=0.9  "
+        },
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/feed",
+        "bodySha256": "",
+        "varyString": "accept-language=en-US, en;q=0.9",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/feed||accept-language=en-US, en;q=0.9|anonymous",
+        "cacheKey": "dd53f4b23f5edae4f8777ce36726da59b2d3f8846e09435b669ad161b8b1bff8"
+      }
+    },
+    {
+      "id": "vary_multiple_headers_ascii_sorted",
+      "category": "vary_headers",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/feed",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [
+          "X-Region",
+          "Accept-Language",
+          "X-App-Version"
+        ],
+        "requestHeaders": {
+          "x-region": "eu-central-1",
+          "ACCEPT-LANGUAGE": "de-DE",
+          "X-App-Version": "2.4.0"
+        },
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/feed",
+        "bodySha256": "",
+        "varyString": "accept-language=de-DE;x-app-version=2.4.0;x-region=eu-central-1",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/feed||accept-language=de-DE;x-app-version=2.4.0;x-region=eu-central-1|anonymous",
+        "cacheKey": "2e724abfd57dfbc59841af30ee536a25cc27358709d6cb99357740929662f4fa"
+      }
+    },
+    {
+      "id": "vary_missing_header_empty_value",
+      "category": "vary_headers",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/feed",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [
+          "Accept-Language",
+          "X-Tenant-Id"
+        ],
+        "requestHeaders": {
+          "Accept-Language": "fr-FR"
+        },
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/feed",
+        "bodySha256": "",
+        "varyString": "accept-language=fr-FR;x-tenant-id=",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/feed||accept-language=fr-FR;x-tenant-id=|anonymous",
+        "cacheKey": "03f4485fa5a8069491d694942ae13f1c856a1453906528a17cc7397857eb9403"
+      }
+    },
+    {
+      "id": "vary_all_headers_missing",
+      "category": "vary_headers",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/feed",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [
+          "X-B",
+          "X-A"
+        ],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/feed",
+        "bodySha256": "",
+        "varyString": "x-a=;x-b=",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/feed||x-a=;x-b=|anonymous",
+        "cacheKey": "4d362775a4d1e35c62c2fb2e4c860e264a3c067fdd11d8841eba24e1fe0c1511"
+      }
+    },
+    {
+      "id": "vary_internal_tabs_newlines_collapsed",
+      "category": "vary_headers",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/feed",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [
+          "X-Custom"
+        ],
+        "requestHeaders": {
+          "x-custom": "  foo\t\tbar\r\n  baz  "
+        },
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/feed",
+        "bodySha256": "",
+        "varyString": "x-custom=foo bar baz",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/feed||x-custom=foo bar baz|anonymous",
+        "cacheKey": "0274b3196dd3c0f262b96b17afacdc20ed8e795c138e814b76d80381ae2843a4"
+      }
+    },
+    {
+      "id": "vary_unconfigured_request_headers_ignored",
+      "category": "vary_headers",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/feed",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [
+          "Accept-Language"
+        ],
+        "requestHeaders": {
+          "Authorization": "Bearer secret-token",
+          "Accept-Language": "en-GB",
+          "User-Agent": "Flutter/3.47"
+        },
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/feed",
+        "bodySha256": "",
+        "varyString": "accept-language=en-GB",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/feed||accept-language=en-GB|anonymous",
+        "cacheKey": "5d2e2cc779e8828b1f09d129bc8955379666e510680645d304420513b561704a"
+      }
+    },
+    {
+      "id": "vary_duplicate_header_names_deduplicated",
+      "category": "vary_headers",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/feed",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [
+          "Accept-Language",
+          "accept-language"
+        ],
+        "requestHeaders": {
+          "Accept-Language": "es-ES"
+        },
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/feed",
+        "bodySha256": "",
+        "varyString": "accept-language=es-ES",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/feed||accept-language=es-ES|anonymous",
+        "cacheKey": "0a6d2d8bc812c18806cf2f9f7bfc2dfabab2bdaa58ba163578a1e9d5679f9986"
+      }
+    },
+    {
+      "id": "vary_whitespace_only_header_value_becomes_empty",
+      "category": "vary_headers",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/feed",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [
+          "X-Empty"
+        ],
+        "requestHeaders": {
+          "x-empty": "   \t\r\n  "
+        },
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/feed",
+        "bodySha256": "",
+        "varyString": "x-empty=",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/feed||x-empty=|anonymous",
+        "cacheKey": "bcc221fc427cf1c6baabf4e069e7d5bfe7a0aed9349565592a973939669a9ba6"
+      }
+    },
+    {
+      "id": "vary_preserves_value_case",
+      "category": "vary_headers",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/feed",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [
+          "X-Currency"
+        ],
+        "requestHeaders": {
+          "X-CURRENCY": "USD"
+        },
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/feed",
+        "bodySha256": "",
+        "varyString": "x-currency=USD",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/feed||x-currency=USD|anonymous",
+        "cacheKey": "33d551d571b3db42b8486177bdb38f1d4a357f7b643a7df0e444d1db29625d06"
+      }
+    },
+    {
+      "id": "vary_empty_config_ignores_all_headers",
+      "category": "vary_headers",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/feed",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {
+          "Accept-Language": "en-US"
+        },
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/feed",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/feed|||anonymous",
+        "cacheKey": "8b4fbaa23f014ebde86beb469d2df766e34496744c514c6673aa6fe08d0c5ea4"
+      }
+    },
+    {
+      "id": "user_scope_null_is_anonymous",
+      "category": "user_scope_and_composite",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/me",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": null
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/me",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/me|||anonymous",
+        "cacheKey": "af560af1a2a6b2006355daa65f0a0afbd6cf51b0863bf287fc41178b778dd5c3"
+      }
+    },
+    {
+      "id": "user_scope_empty_string_is_anonymous",
+      "category": "user_scope_and_composite",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/me",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": ""
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/me",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "anonymous",
+        "canonicalString": "GET|https://api.example.com/me|||anonymous",
+        "cacheKey": "af560af1a2a6b2006355daa65f0a0afbd6cf51b0863bf287fc41178b778dd5c3"
+      }
+    },
+    {
+      "id": "user_scope_ascii_user_id",
+      "category": "user_scope_and_composite",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/me",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": "user_42"
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/me",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "573baabb5ca42a23f3a118d027eadd8dc9bed70e40708a1b1ed9410b00feed0e",
+        "canonicalString": "GET|https://api.example.com/me|||573baabb5ca42a23f3a118d027eadd8dc9bed70e40708a1b1ed9410b00feed0e",
+        "cacheKey": "2afdc7d77ca65df6074f4ac227d1ebc8da25b558b29e9bec82779600ab519458"
+      }
+    },
+    {
+      "id": "user_scope_uuid_user_id",
+      "category": "user_scope_and_composite",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/v1/threads/99/messages",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": "550e8400-e29b-41d4-a716-446655440000"
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/v1/threads/99/messages",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "a3a9e1ed9732cab28868127be00f1ce921acaefdd5c3b23a6e9e0072bd9c1a34",
+        "canonicalString": "GET|https://api.example.com/v1/threads/99/messages|||a3a9e1ed9732cab28868127be00f1ce921acaefdd5c3b23a6e9e0072bd9c1a34",
+        "cacheKey": "c21ed53f2c06efa0d67a07d48486e249815762015059282b6bac355e65880d24"
+      }
+    },
+    {
+      "id": "user_scope_unicode_user_id",
+      "category": "user_scope_and_composite",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/me",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [],
+        "requestHeaders": {},
+        "userId": "u-بهراد-🚀"
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/me",
+        "bodySha256": "",
+        "varyString": "",
+        "userScope": "8409d616dcfbc65c757d599af6e1723adf5633922ef6fcba1363f3cb930bba64",
+        "canonicalString": "GET|https://api.example.com/me|||8409d616dcfbc65c757d599af6e1723adf5633922ef6fcba1363f3cb930bba64",
+        "cacheKey": "1e605342c3d73f686497ea05eda8d6896be45a7acb10aede742d38602212d7ac"
+      }
+    },
+    {
+      "id": "composite_chat_thread_get_with_query_vary_user",
+      "category": "user_scope_and_composite",
+      "input": {
+        "method": "get",
+        "url": "HTTPS://Api.ChatApp.IO:443/v2/threads/./t-42/messages/?limit=50&before=100#top",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [
+          "Accept-Language",
+          "X-Timezone"
+        ],
+        "requestHeaders": {
+          "accept-language": "en-US",
+          "x-timezone": "Europe/Berlin"
+        },
+        "userId": "usr_9001"
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.chatapp.io/v2/threads/t-42/messages?before=100&limit=50",
+        "bodySha256": "",
+        "varyString": "accept-language=en-US;x-timezone=Europe/Berlin",
+        "userScope": "a9e94a3552b46e297e41f16ef6e28be935a48f2d203a23890825003a5cbabb50",
+        "canonicalString": "GET|https://api.chatapp.io/v2/threads/t-42/messages?before=100&limit=50||accept-language=en-US;x-timezone=Europe/Berlin|a9e94a3552b46e297e41f16ef6e28be935a48f2d203a23890825003a5cbabb50",
+        "cacheKey": "fb36d2267e8635f8bf5851e67cf3c295fdceedff58e0e73a157b745ae0869a4c"
+      }
+    },
+    {
+      "id": "composite_graphql_post_jcs_vary_user",
+      "category": "user_scope_and_composite",
+      "input": {
+        "method": "post",
+        "url": "https://API.Example.COM:443/graphql/?op=Inbox#hash",
+        "body": "{\"variables\":{\"limit\":20.0,\"cursor\":null},\"query\":\"query Inbox { viewer { id } }\"}",
+        "contentType": "application/json; charset=utf-8",
+        "varyHeaders": [
+          "X-Tenant",
+          "Accept-Language"
+        ],
+        "requestHeaders": {
+          "Accept-Language": "  en-US ",
+          "x-tenant": "acme"
+        },
+        "userId": "usr_9001"
+      },
+      "expected": {
+        "method": "POST",
+        "normalizedUrl": "https://api.example.com/graphql?op=Inbox",
+        "jcsCanonicalBody": "{\"query\":\"query Inbox { viewer { id } }\",\"variables\":{\"cursor\":null,\"limit\":20}}",
+        "bodySha256": "e17ea3842cafeb23a6a343df5b2caebeb281c8ba398779031fb35e350022b120",
+        "varyString": "accept-language=en-US;x-tenant=acme",
+        "userScope": "a9e94a3552b46e297e41f16ef6e28be935a48f2d203a23890825003a5cbabb50",
+        "canonicalString": "POST|https://api.example.com/graphql?op=Inbox|e17ea3842cafeb23a6a343df5b2caebeb281c8ba398779031fb35e350022b120|accept-language=en-US;x-tenant=acme|a9e94a3552b46e297e41f16ef6e28be935a48f2d203a23890825003a5cbabb50",
+        "cacheKey": "9141926bdd2fb679fb8e8142c4f9d646306df22bc0f2203ea07470bab4b7b909"
+      }
+    },
+    {
+      "id": "composite_head_request_with_user_and_vary",
+      "category": "user_scope_and_composite",
+      "input": {
+        "method": "head",
+        "url": "http://cdn.example.com:80/assets//v1/../v2/manifest.json?v=2&a=1",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [
+          "Accept-Encoding"
+        ],
+        "requestHeaders": {
+          "Accept-Encoding": "gzip, br"
+        },
+        "userId": "usr_head"
+      },
+      "expected": {
+        "method": "HEAD",
+        "normalizedUrl": "http://cdn.example.com/assets/v2/manifest.json?a=1&v=2",
+        "bodySha256": "",
+        "varyString": "accept-encoding=gzip, br",
+        "userScope": "6306ea76e09465185c7c78b6adf35dd66dc8a825da9649265bbbb760284e0dfb",
+        "canonicalString": "HEAD|http://cdn.example.com/assets/v2/manifest.json?a=1&v=2||accept-encoding=gzip, br|6306ea76e09465185c7c78b6adf35dd66dc8a825da9649265bbbb760284e0dfb",
+        "cacheKey": "20f526e7421ea299e16d5d8468f165749beba9e0bf4abed83ed6f833000fe9eb"
+      }
+    },
+    {
+      "id": "composite_post_form_urlencoded_with_user",
+      "category": "user_scope_and_composite",
+      "input": {
+        "method": "POST",
+        "url": "https://api.example.com:8443/v1/search?lang=en&q=a+b",
+        "body": "filter=active&page=1",
+        "contentType": "application/x-www-form-urlencoded",
+        "varyHeaders": [
+          "X-Client"
+        ],
+        "requestHeaders": {
+          "x-client": "mobile"
+        },
+        "userId": "usr_form"
+      },
+      "expected": {
+        "method": "POST",
+        "normalizedUrl": "https://api.example.com:8443/v1/search?lang=en&q=a%2Bb",
+        "bodySha256": "b07712dffd3c7990c171c33ce2a3fe3b4d195c506fbd7e0a0128e83613aac146",
+        "varyString": "x-client=mobile",
+        "userScope": "74561542464f7afb1ebc319338fa77a121f1271edb3c55ab674ec4e36fe3cb85",
+        "canonicalString": "POST|https://api.example.com:8443/v1/search?lang=en&q=a%2Bb|b07712dffd3c7990c171c33ce2a3fe3b4d195c506fbd7e0a0128e83613aac146|x-client=mobile|74561542464f7afb1ebc319338fa77a121f1271edb3c55ab674ec4e36fe3cb85",
+        "cacheKey": "8df9ddb3b0960d4211bde95dced14ec4a1e76d93f1b197c95a8e1f1ea5677a66"
+      }
+    },
+    {
+      "id": "composite_two_users_different_keys_same_request",
+      "category": "user_scope_and_composite",
+      "input": {
+        "method": "GET",
+        "url": "https://api.example.com/v1/feed?page=1",
+        "body": null,
+        "contentType": null,
+        "varyHeaders": [
+          "Accept-Language"
+        ],
+        "requestHeaders": {
+          "Accept-Language": "en-US"
+        },
+        "userId": "usr_second_user"
+      },
+      "expected": {
+        "method": "GET",
+        "normalizedUrl": "https://api.example.com/v1/feed?page=1",
+        "bodySha256": "",
+        "varyString": "accept-language=en-US",
+        "userScope": "d0e495777d12c000cc3ccedb2c5755c338974fe5510db7445bb8a116ce6b9ce2",
+        "canonicalString": "GET|https://api.example.com/v1/feed?page=1||accept-language=en-US|d0e495777d12c000cc3ccedb2c5755c338974fe5510db7445bb8a116ce6b9ce2",
+        "cacheKey": "b0bac70231f2033ccea7524303574a6c01537c3d32d579d6d5c183f69885a4ab"
       }
     }
+  ],
+  "invalid_jcs_json_inputs": [
+    "{unquoted: 1}",
+    "[1, 2,]",
+    "{\"a\": NaN}",
+    "{\"a\": Infinity}",
+    "{\"a\": -Infinity}",
+    ""
   ]
 }

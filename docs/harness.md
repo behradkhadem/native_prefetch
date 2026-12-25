@@ -23,7 +23,7 @@ Before starting any implementation task:
 | Phase | Scope | Status | Exit Gate Summary |
 | :--- | :--- | :---: | :--- |
 | **Phase 0** | Monorepo scaffold, `NativePrefetchCore`, `docs/SPEC.md`, `docs/adr/`, agent guides, harness setup | `DONE` | `flutter pub get`, `flutter analyze`, `flutter test` pass across workspace |
-| **Phase 1** | 80+ conformance vectors, Dart canonicalizer (URL + JCS), `NPF1` codec, AES-GCM, Pigeon | `PENDING` | 100% vector parity in `dart test` + AEAD tamper tests |
+| **Phase 1** | 80+ conformance vectors, Dart canonicalizer (URL + JCS), `NPF1` codec, AES-GCM, Pigeon | `DONE` | 100% vector parity in `dart test` + AEAD tamper tests |
 | **Phase 2** | Pure Kotlin engine, Tink vault, `AuthRefreshCoordinator`, FCM receiver, `WorkManager` | `PENDING` | 100% vector parity in `./gradlew test` + gzip/SSRF/304 tests |
 | **Phase 3** | Pure-Swift `NativePrefetchCore` (zero `Flutter.framework`), NSE, `BGAppRefreshTask` | `PENDING` | 100% vector parity in `swift test` + `< 8 MB` NSE RSS trace |
 | **Phase 4** | `native_prefetch_dio`, `native_prefetch_http`, `native_prefetch_rhttp`, Inspector UI | `PENDING` | Full adapter policy & isolate offload tests |
@@ -120,3 +120,21 @@ Check every applicable item before marking any phase or PR complete:
     * [`ADR-0003`](adr/0003-dart-pub-workspaces-monorepo.md): Native Dart Pub Workspaces for monorepo management.
   * Updated `AGENTS.md`, `CLAUDE.md`, and `GEMINI.md` to mandate creating an ADR whenever implementation deviates from plan or resolves an unexpected constraint.
 * **Verification:** `flutter analyze` (`No issues found!`) and `flutter test` across all 4 packages (`5/5`, `1/1`, `1/1`, `1/1` passed).
+
+### Step 006 — Phase 1 Core Implementation: Conformance Vectors, Canonicalizer, `NPF1` Codec, Store & Pigeon (2026-12-25, Phase 1 — Exit Gate Passed)
+* **Actions:**
+  * Expanded `spec/canonicalization_vectors.json` to **86 golden conformance vectors** covering URL normalization (20), UTF-8 byte-order query sorting & RFC 3986 encoding (20), RFC 8785 JCS (26, including UTF-16 surrogate pairs, Appendix B IEEE 754 numbers, unescaped `/`, `+json` media types), `Vary` headers (10), and user scopes / composite keys (10), plus `invalid_jcs_json_inputs`.
+  * Implemented pure-Dart RFC 8785 JCS serializer (`lib/src/cache/jcs.dart`) and deterministic `RequestCanonicalizer` (`lib/src/cache/canonicalizer.dart`).
+  * Implemented `NPF1` models (`npf_models.dart`), binary codec with AES-256-GCM AEAD header AAD binding + `> 50 KB` `Isolate.run(...)` offload (`npf_codec.dart`), and lock-free read-only `NpfCacheStore` with `consumeOnce` and O(k) tag-based `invalidateEndpoint` (`npf_store.dart`).
+  * Defined full 13-method Pigeon `@HostApi()` in `pigeons/native_prefetch_api.dart`, generated Dart (`native_prefetch_api.g.dart`), Kotlin (`NativePrefetchApi.g.kt`), and Swift (`NativePrefetchApi.g.swift`) bindings, and updated `NativePrefetchPlugin.kt` / `NativePrefetchPlugin.swift` stubs.
+  * Implemented two-phase `NativePrefetch.attach()` / `configure()` (with `manifestSha256` disk fast-path skip), hot-restart lazy DEK recovery, deterministic manifest serialization (`prefetch_manifest.dart`), and dual-mode auth/runtime APIs (`native_prefetch.dart`).
+  * Recorded [`ADR-0004`](adr/0004-pure-dart-aes-gcm-cryptography.md) for pure-Dart `package:cryptography` AES-256-GCM.
+* **Verification Runs & Observed Outcomes:**
+  * `flutter pub get` — **PASS** (`cryptography 2.9.0`, `pigeon 22.7.4` resolved; adapter packages unchanged).
+  * `dart run pigeon --input pigeons/native_prefetch_api.dart` (from `packages/native_prefetch`) — **PASS** (generated Dart, Kotlin, Swift bindings cleanly).
+  * `flutter analyze packages/native_prefetch packages/native_prefetch_dio packages/native_prefetch_http packages/native_prefetch_rhttp` — **PASS** (`No issues found!`).
+  * `flutter test packages/native_prefetch/test` — **PASS** (`113/113` tests passed: 86/86 conformance vectors, JCS invalid inputs, AEAD tamper tests, `> 50 KB` isolate offload, `NpfCacheStore` & O(k) invalidation, `attach()`/`configure()` fast-path & hot-restart DEK recovery).
+  * `flutter test packages/native_prefetch_dio/test` — **PASS** (`1/1`).
+  * `flutter test packages/native_prefetch_http/test` — **PASS** (`1/1`).
+  * `flutter test packages/native_prefetch_rhttp/test` — **PASS** (`1/1`).
+* **Status:** Phase 1 exit gate met. Ready to begin **Phase 2** (Android pure-Kotlin canonicalizer, `NativePrefetchEngine`, Tink/Keystore vault, `AuthRefreshCoordinator`, `NativePrefetchFcmReceiver`, and `WorkManager` workers).

@@ -1,24 +1,18 @@
-// This is a basic Flutter integration test.
-//
-// Since integration tests run in a full Flutter application, they can interact
-// with the host side of a plugin implementation, unlike Dart unit tests.
-//
-// For more information about Flutter integration tests, please see
-// https://flutter.dev/to/integration-testing
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-
 import 'package:native_prefetch/native_prefetch.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('getPlatformVersion test', (WidgetTester tester) async {
-    final NativePrefetch plugin = NativePrefetch();
-    final String? version = await plugin.getPlatformVersion();
-    // The version string depends on the host platform running the test, so
-    // just assert that some non-empty string is returned.
-    expect(version?.isNotEmpty, true);
+  testWidgets('canonicalizer produces deterministic 64-char SHA-256 key', (
+    WidgetTester tester,
+  ) async {
+    final CanonicalizedRequest result = RequestCanonicalizer.canonicalize(
+      method: 'GET',
+      url: 'https://api.example.com/v1/feed?b=2&a=1',
+    );
+    expect(result.cacheKey.length, 64);
+    expect(result.normalizedUrl, 'https://api.example.com/v1/feed?a=1&b=2');
   });
 }

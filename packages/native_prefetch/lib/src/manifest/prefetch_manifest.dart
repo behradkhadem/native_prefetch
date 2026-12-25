@@ -1,7 +1,12 @@
-/// Global configuration and endpoint manifest contracts.
+/// Global configuration, endpoint manifest, and diagnostic models (`docs/SPEC.md` §3.3 & §6).
 library;
 
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
 import 'package:meta/meta.dart';
+
+import '../cache/jcs.dart';
 
 /// Global runtime configuration persisted in `manifest.json`.
 @immutable
@@ -10,6 +15,7 @@ class NativePrefetchConfig {
     this.maxCacheSizeMb = 50,
     this.allowTokenRefreshInExtension = false,
     this.enableDebugLogs = false,
+    this.encryptBodiesAtRest = true,
   });
 
   /// Maximum purgeable cache directory budget in megabytes.
@@ -22,6 +28,16 @@ class NativePrefetchConfig {
 
   /// Whether PII-redacted diagnostic logs should be emitted aggressively.
   final bool enableDebugLogs;
+
+  /// Whether `.npf` response bodies are encrypted at rest with AES-256-GCM.
+  final bool encryptBodiesAtRest;
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    'maxCacheSizeMb': maxCacheSizeMb,
+    'allowTokenRefreshInExtension': allowTokenRefreshInExtension,
+    'enableDebugLogs': enableDebugLogs,
+    'encryptBodiesAtRest': encryptBodiesAtRest,
+  };
 }
 
 /// HTTP methods supported by `native_prefetch`.
@@ -37,8 +53,12 @@ enum PrefetchHttpMethod {
 
 /// Trigger type for a [PrefetchEndpoint].
 enum PrefetchTriggerKind {
-  scheduled,
-  onPush,
+  scheduled('scheduled'),
+  onPush('on_push');
+
+  const PrefetchTriggerKind(this.wireValue);
+
+  final String wireValue;
 }
 
 /// Declarative endpoint allowlist entry persisted in `manifest.json`.
@@ -148,4 +168,137 @@ class PrefetchEndpoint {
   final Map<String, Object?>? bodyTemplate;
   final Duration jitter;
   final Duration minRefreshGap;
+
+  Map<String, Object?> toJson() {
+    final List<String> sortedVary = List<String>.from(varyHeaders)..sort();
+    final List<String> sortedValidatorKeys = paramValidators.keys.toList()
+      ..sort();
+    final Map<String, String> validatorsJson = <String, String>{
+      for (final String k in sortedValidatorKeys)
+        k: paramValidators[k]!.pattern,
+    };
+
+    return <String, Object?>{
+      'id': id,
+      'method': method.wireValue,
+      'trigger': trigger.wireValue,
+      'urlTemplate': urlTemplate,
+      'ttlSeconds': ttl.inSeconds,
+      'intervalSeconds': interval?.inSeconds,
+      'requiresAuth': requiresAuth,
+      'varyHeaders': sortedVary,
+      'paramValidators': validatorsJson,
+      'bodyTemplate': bodyTemplate,
+      'jitterMs': jitter.inMilliseconds,
+      'minRefreshGapSeconds': minRefreshGap.inSeconds,
+    };
+  }
+}
+
+/// Deterministic `manifest.json` builder and SHA-256 fingerprint generator.
+abstract final class PrefetchManifestSerializer {
+  static const int schemaVersion = 1;
+
+  /// Builds the canonical `manifest.json` document and its deterministic
+  /// `manifestSha256` hash (computed over the RFC 8785 JCS payload).
+  static ({String manifestJson, String manifestSha256}) serialize({
+    required NativePrefetchConfig config,
+    required List<PrefetchEndpoint> endpoints,
+    required String userScope,
+  }) {
+    final List<PrefetchEndpoint> sortedEndpoints =
+        List<PrefetchEndpoint>.from(endpoints)
+          ..sort((PrefetchEndpoint a, PrefetchEndpoint b) => a.id.compareTo(b.id));
+
+    final Map<String, Object?> hashablePayload = <String, Object?>{
+      'schemaVersion': schemaVersion,
+      'config': config.toJson(),
+      'userScope': userScope,
+      'endpoints': sortedEndpoints
+          .map((PrefetchEndpoint e) => e.toJson())
+          .toList(growable: false),
+    };
+
+    final String canonicalPayload = JcsSerializer.canonicalize(hashablePayload);
+    final String manifestSha256 = sha256
+        .convert(utf8.encode(canonicalPayload))
+        .toString();
+
+    final Map<String, Object?> fullDocument = <String, Object?>{
+      'schemaVersion': schemaVersion,
+      'manifestSha256': manifestSha256,
+      'config': config.toJson(),
+      'userScope': userScope,
+      'endpoints': sortedEndpoints
+          .map((PrefetchEndpoint e) => e.toJson())
+          .toList(growable: false),
+    };
+
+    return (
+      manifestJson: jsonEncode(fullDocument),
+      manifestSha256: manifestSha256,
+    );
+  }
+}
+
+/// Summary statistics for the shared `.npf` cache and backoff state.
+@immutable
+class PrefetchStats {
+  const PrefetchStats({
+    required this.entryCount,
+    required this.totalCacheBytes,
+    required this.backoffHostCount,
+    this.lastPrefetchTimestampMs,
+  });
+
+  final int entryCount;
+  final int totalCacheBytes;
+  final int backoffHostCount;
+  final int? lastPrefetchTimestampMs;
+}
+
+/// PII-redacted diagnostic log record from `logs/<timestamp>_<uuid>.json`.
+@immutable
+class PrefetchLogEntry {
+  const PrefetchLogEntry({
+    required this.timestampMs,
+    required this.endpointId,
+    required this.urlTemplateRedacted,
+    this.statusCode,
+    required this.latencyMs,
+    required this.bodyBytes,
+    required this.source,
+    required this.outcome,
+    this.errorCode,
+  });
+
+  final int timestampMs;
+  final String endpointId;
+  final String urlTemplateRedacted;
+  final int? statusCode;
+  final int latencyMs;
+  final int bodyBytes;
+  final String source;
+  final String outcome;
+  final String? errorCode;
+}
+
+/// Result of a manual debug prefetch trigger.
+@immutable
+class PrefetchTriggerResult {
+  const PrefetchTriggerResult({
+    required this.endpointId,
+    required this.outcome,
+    this.statusCode,
+    this.errorCode,
+    required this.latencyMs,
+    required this.bodyBytes,
+  });
+
+  final String endpointId;
+  final String outcome;
+  final int? statusCode;
+  final String? errorCode;
+  final int latencyMs;
+  final int bodyBytes;
 }
