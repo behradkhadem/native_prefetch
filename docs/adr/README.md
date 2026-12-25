@@ -27,3 +27,4 @@ Create a new ADR whenever you:
 | [0002](0002-standalone-native-prefetch-core-swift-package.md) | Standalone Pure-Swift `NativePrefetchCore` Package (Zero `Flutter.framework`) | Accepted | 2026-12-25 |
 | [0003](0003-dart-pub-workspaces-monorepo.md) | Native Dart Pub Workspaces for Monorepo Management | Accepted | 2026-12-25 |
 | [0004](0004-pure-dart-aes-gcm-cryptography.md) | Pure-Dart `package:cryptography` for Foreground AES-256-GCM AEAD | Accepted | 2026-12-25 |
+| [0005](0005-pure-kotlin-json-ast-and-jcs.md) | Pure-Kotlin JSON AST & RFC 8785 JCS Serializer on Android | Accepted | 2026-12-25 |

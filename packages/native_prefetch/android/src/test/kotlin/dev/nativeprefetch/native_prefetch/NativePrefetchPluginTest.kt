@@ -1,27 +1,15 @@
 package dev.nativeprefetch.native_prefetch
 
-import io.flutter.plugin.common.MethodCall
-import io.flutter.plugin.common.MethodChannel
-import org.mockito.Mockito
 import kotlin.test.Test
-
-/*
- * This demonstrates a simple unit test of the Kotlin portion of this plugin's implementation.
- *
- * Once you have built the plugin's example app, you can run these tests from the command
- * line by running `./gradlew testDebugUnitTest` in the `example/android/` directory, or
- * you can run them directly from IDEs that support JUnit such as Android Studio.
- */
+import kotlin.test.assertEquals
 
 internal class NativePrefetchPluginTest {
     @Test
-    fun onMethodCall_getPlatformVersion_returnsExpectedValue() {
-        val plugin = NativePrefetchPlugin()
-
-        val call = MethodCall("getPlatformVersion", null)
-        val mockResult: MethodChannel.Result = Mockito.mock(MethodChannel.Result::class.java)
-        plugin.onMethodCall(call, mockResult)
-
-        Mockito.verify(mockResult).success("Android " + android.os.Build.VERSION.RELEASE)
+    fun retryAfterParserHandlesDeltaSecondsImfFixdateAndCaps() {
+        val now = 1_700_000_000_000L
+        assertEquals(60L, NativePrefetchEngine.parseRetryAfterSeconds(null, now))
+        assertEquals(45L, NativePrefetchEngine.parseRetryAfterSeconds("45", now))
+        assertEquals(3600L, NativePrefetchEngine.parseRetryAfterSeconds("99999", now))
+        assertEquals(1L, NativePrefetchEngine.parseRetryAfterSeconds("0", now))
     }
 }

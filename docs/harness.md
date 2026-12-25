@@ -24,7 +24,7 @@ Before starting any implementation task:
 | :--- | :--- | :---: | :--- |
 | **Phase 0** | Monorepo scaffold, `NativePrefetchCore`, `docs/SPEC.md`, `docs/adr/`, agent guides, harness setup | `DONE` | `flutter pub get`, `flutter analyze`, `flutter test` pass across workspace |
 | **Phase 1** | 80+ conformance vectors, Dart canonicalizer (URL + JCS), `NPF1` codec, AES-GCM, Pigeon | `DONE` | 100% vector parity in `dart test` + AEAD tamper tests |
-| **Phase 2** | Pure Kotlin engine, Tink vault, `AuthRefreshCoordinator`, FCM receiver, `WorkManager` | `PENDING` | 100% vector parity in `./gradlew test` + gzip/SSRF/304 tests |
+| **Phase 2** | Pure Kotlin engine, Tink vault, `AuthRefreshCoordinator`, FCM receiver, `WorkManager` | `DONE` | 100% vector parity in `./gradlew test` + gzip/SSRF/304 tests |
 | **Phase 3** | Pure-Swift `NativePrefetchCore` (zero `Flutter.framework`), NSE, `BGAppRefreshTask` | `PENDING` | 100% vector parity in `swift test` + `< 8 MB` NSE RSS trace |
 | **Phase 4** | `native_prefetch_dio`, `native_prefetch_http`, `native_prefetch_rhttp`, Inspector UI | `PENDING` | Full adapter policy & isolate offload tests |
 | **Phase 5** | `doctor` CLI, 2,000-iteration concurrency stress suite, benchmarks, `v1.0.0` release | `PENDING` | Zero corrupt reads / zero `0xdead10cc` + doctor & benchmark sign-off |
@@ -138,3 +138,18 @@ Check every applicable item before marking any phase or PR complete:
   * `flutter test packages/native_prefetch_http/test` — **PASS** (`1/1`).
   * `flutter test packages/native_prefetch_rhttp/test` — **PASS** (`1/1`).
 * **Status:** Phase 1 exit gate met. Ready to begin **Phase 2** (Android pure-Kotlin canonicalizer, `NativePrefetchEngine`, Tink/Keystore vault, `AuthRefreshCoordinator`, `NativePrefetchFcmReceiver`, and `WorkManager` workers).
+
+### Step 007 — Phase 2 Android Native Core: Pure Kotlin Engine, Tink Vault, Auth Coordinator, FCM Receiver & WorkManager (2026-12-25, Phase 2 — Exit Gate Passed)
+* **Actions:**
+  * Configured Android dependencies (`kotlinx-coroutines-android`, `androidx.work:work-runtime-ktx`, `com.google.crypto.tink:tink-android`) and `AndroidManifest.xml` declaring `NativePrefetchFcmReceiver` with `android:permission="com.google.android.c2dm.permission.SEND"`.
+  * Implemented pure-Kotlin JSON AST & strict RFC 8785 JCS serializer (`JsonAst.kt`, including `Double.MIN_VALUE` -> `5e-324` ECMAScript formatting) and deterministic `RequestCanonicalizer.kt`. Recorded [`ADR-0005`](adr/0005-pure-kotlin-json-ast-and-jcs.md).
+  * Implemented binary `NPF1` codec (`NpfCodec.kt`, AES-256-GCM AEAD binding `bytes[0 ..< 12 + metadata_len]` as AAD) and lock-free atomic `NpfDiskStore.kt` (split `noBackupFilesDir/native_prefetch/config/` vs `cacheDir/native_prefetch/`, tag-first writes, O(k) tag invalidation, `304` header merge + fresh-nonce re-encryption, bounded FIFO eviction, PII-redacted 200-file log cap).
+  * Implemented Google Tink + Android Keystore vault (`NativePrefetchVault.kt`) with OEM corruption recovery (`KeyPermanentlyInvalidatedException` / `AEADBadTagException` / `GeneralSecurityException` -> wipe keyset + `vault.bin`, log `err_keystore_reset`, recover cleanly) and single-flight `AuthRefreshCoordinator.kt` (Kotlin `Mutex` + double-checked `tokenGeneration` locking).
+  * Implemented zero-engine `NativePrefetchEngine.kt` (`HttpURLConnection` + explicit `GZIPInputStream` + `5 MB` streaming body cap + `Set-Cookie`/hop-by-hop header sanitization + SSRF/regex param validation + JSON AST `bodyTemplate` substitution + `429`/`503` `Retry-After` host backoff + cooldown + jitter + `Semaphore(3)` concurrency + `NativeAuthProvider`/`NativeRequestSigner` hooks).
+  * Implemented `NativePrefetchRuntime.kt`, `NativePrefetchFcmReceiver.kt` (`wrapped_intent` filter + `< 15 ms` expedited `WorkManager` handoff + Mode A optional foreground forwarding), `NativePrefetchWorkers.kt` (`NativePrefetchPushWorker`, `NativePrefetchPeriodicWorker`), and full 13-method Pigeon `NativePrefetchPlugin.kt`.
+  * Authored JUnit 5 test suites (`CanonicalizationVectorsTest`, `NpfCodecAndStoreTest`, `VaultAndAuthCoordinatorTest`, `EngineAndReceiverTest`, `NativePrefetchPluginTest`).
+* **Verification Runs & Observed Outcomes:**
+  * Android `:native_prefetch:testDebugUnitTest` (JDK 21, Gradle 9.1.0, AGP 9.0.1) — **PASS** (`16/16` test methods passed, including `86/86` `spec/canonicalization_vectors.json` vectors, invalid JCS rejection, AEAD tamper tests, `304` fresh-nonce re-encryption, Tink OEM keystore reset, 12-way single-flight `AuthRefreshCoordinator`, SSRF/param fuzzing, gzip + header sanitization, `429` backoff + cooldown, and `wrapped_intent` filtering).
+  * `flutter analyze packages/native_prefetch packages/native_prefetch_dio packages/native_prefetch_http packages/native_prefetch_rhttp` — **PASS** (`No issues found!`).
+  * `flutter test` across all 4 packages — **PASS** (`113/113`, `1/1`, `1/1`, `1/1`).
+* **Status:** Phase 2 exit gate met. Ready to begin **Phase 3** (Pure-Swift `NativePrefetchCore` with zero `Flutter.framework`, custom JSON AST/JCS, CryptoKit AEAD, Keychain vault, `AuthRefreshCoordinator` actor, NSE standalone + composable APIs, silent push, `BGAppRefreshTask`, and `beginBackgroundTask` write guards).
