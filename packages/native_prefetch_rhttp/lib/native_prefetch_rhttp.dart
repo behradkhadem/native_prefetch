@@ -127,9 +127,7 @@ class NativePrefetchRhttpInterceptor extends SimpleInterceptor {
 
   String _effectiveUrl(HttpRequest request) {
     final Map<String, String>? query = request.query;
-    final List<(String, String)>? queryRaw = request.queryRaw;
-    if ((query == null || query.isEmpty) &&
-        (queryRaw == null || queryRaw.isEmpty)) {
+    if (query == null || query.isEmpty) {
       return request.url;
     }
     final Uri base = Uri.parse(request.url);
@@ -137,19 +135,10 @@ class NativePrefetchRhttpInterceptor extends SimpleInterceptor {
     if (base.hasQuery && base.query.isNotEmpty) {
       parts.add(base.query);
     }
-    if (query != null) {
-      for (final MapEntry<String, String> entry in query.entries) {
-        parts.add(
-          '${Uri.encodeQueryComponent(entry.key)}=${Uri.encodeQueryComponent(entry.value)}',
-        );
-      }
-    }
-    if (queryRaw != null) {
-      for (final (String k, String v) in queryRaw) {
-        parts.add(
-          '${Uri.encodeQueryComponent(k)}=${Uri.encodeQueryComponent(v)}',
-        );
-      }
+    for (final MapEntry<String, String> entry in query.entries) {
+      parts.add(
+        '${Uri.encodeQueryComponent(entry.key)}=${Uri.encodeQueryComponent(entry.value)}',
+      );
     }
     final String withoutQuery = base.replace(query: '').toString();
     final String cleanBase = withoutQuery.endsWith('?')
