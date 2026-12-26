@@ -227,6 +227,7 @@ Check every applicable item before marking any phase or PR complete:
   * Lowered Dart SDK constraint from `^3.13.4` to `^3.8.0` across workspace root, all 4 packages, and `example/pubspec.yaml`.
   * Aligned `flutter:` constraint to `'>=3.32.0'` across `native_prefetch`, `native_prefetch_dio`, `native_prefetch_http`, and `native_prefetch_rhttp`.
   * Expanded `.github/workflows/ci.yml` `flutter-workspace` job to a matrix covering both Flutter `3.32.0` and `stable`.
+  * Removed `HttpRequest.queryRaw` usage in `packages/native_prefetch_rhttp/lib/native_prefetch_rhttp.dart` for compatibility with `rhttp` versions resolved under Dart 3.8 (`c0217e3`).
 * **Verification Runs & Observed Outcomes:**
   * `flutter pub get` — **PASS**.
   * `flutter analyze packages/native_prefetch packages/native_prefetch_dio packages/native_prefetch_http packages/native_prefetch_rhttp` — **PASS** (`No issues found!`).
@@ -234,4 +235,5 @@ Check every applicable item before marking any phase or PR complete:
   * `flutter test packages/native_prefetch_dio/test` — **PASS** (`7/7`).
   * `flutter test packages/native_prefetch_http/test` — **PASS** (`5/5`).
   * `flutter test packages/native_prefetch_rhttp/test` — **PASS** (`4/4`).
-* **Status:** Pushed to `main`; awaiting GitHub Actions CI matrix verification on Flutter `3.32.0` and `stable`.
+  * **GitHub Actions CI:** **PASS** across all 4 jobs (`Flutter & Dart Workspace (3.32.0)`, `Flutter & Dart Workspace (stable)`, `Android Pure-Kotlin Unit Tests`, `iOS Pure-Swift NativePrefetchCore Tests`).
+* **Status:** All CI pipelines green on Flutter `3.32.0` and `stable`.
