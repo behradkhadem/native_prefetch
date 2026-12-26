@@ -6,4 +6,10 @@ final class NativePrefetchCoreTests: XCTestCase {
         XCTAssertEqual(NativePrefetchCoreVersion.npfMagic, "NPF1")
         XCTAssertEqual(NativePrefetchCoreVersion.maxMetadataBytes, 65_536)
     }
+
+    func testHooksRegistryReset() {
+        NativePrefetchHooks.shared.reset()
+        XCTAssertNil(NativePrefetchHooks.shared.authProvider)
+        XCTAssertNil(NativePrefetchHooks.shared.requestSigner)
+    }
 }

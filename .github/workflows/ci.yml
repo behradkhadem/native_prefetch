@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  flutter-workspace:
+    name: Flutter & Dart Workspace
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: flutter analyze packages/native_prefetch packages/native_prefetch_dio packages/native_prefetch_http packages/native_prefetch_rhttp
+      - run: flutter test packages/native_prefetch/test
+      - run: flutter test packages/native_prefetch_dio/test
+      - run: flutter test packages/native_prefetch_http/test
+      - run: flutter test packages/native_prefetch_rhttp/test
+
+  android-native:
+    name: Android Pure-Kotlin Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - working-directory: packages/native_prefetch/example/android
+        run: ./gradlew :native_prefetch:testDebugUnitTest
+
+  ios-native-swift:
+    name: iOS Pure-Swift NativePrefetchCore Tests
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify zero Flutter.framework or UIApplication.shared in NativePrefetchCore
+        run: |
+          if grep -rnE "import Flutter|UIApplication\.shared" native/NativePrefetchCore/Sources; then
+            echo "ERROR: Forbidden Flutter or UIApplication.shared reference in NativePrefetchCore!"
+            exit 1
+          fi
+      - name: Run SwiftPM unit & conformance vector tests
+        working-directory: native/NativePrefetchCore
+        run: swift test --enable-code-coverage

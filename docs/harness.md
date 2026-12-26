@@ -25,7 +25,7 @@ Before starting any implementation task:
 | **Phase 0** | Monorepo scaffold, `NativePrefetchCore`, `docs/SPEC.md`, `docs/adr/`, agent guides, harness setup | `DONE` | `flutter pub get`, `flutter analyze`, `flutter test` pass across workspace |
 | **Phase 1** | 80+ conformance vectors, Dart canonicalizer (URL + JCS), `NPF1` codec, AES-GCM, Pigeon | `DONE` | 100% vector parity in `dart test` + AEAD tamper tests |
 | **Phase 2** | Pure Kotlin engine, Tink vault, `AuthRefreshCoordinator`, FCM receiver, `WorkManager` | `DONE` | 100% vector parity in `./gradlew test` + gzip/SSRF/304 tests |
-| **Phase 3** | Pure-Swift `NativePrefetchCore` (zero `Flutter.framework`), NSE, `BGAppRefreshTask` | `PENDING` | 100% vector parity in `swift test` + `< 8 MB` NSE RSS trace |
+| **Phase 3** | Pure-Swift `NativePrefetchCore` (zero `Flutter.framework`), NSE, `BGAppRefreshTask` | `DONE (MACOS CI PENDING)` | 100% vector parity in `swift test` + `< 8 MB` NSE RSS trace |
 | **Phase 4** | `native_prefetch_dio`, `native_prefetch_http`, `native_prefetch_rhttp`, Inspector UI | `PENDING` | Full adapter policy & isolate offload tests |
 | **Phase 5** | `doctor` CLI, 2,000-iteration concurrency stress suite, benchmarks, `v1.0.0` release | `PENDING` | Zero corrupt reads / zero `0xdead10cc` + doctor & benchmark sign-off |
 
@@ -153,3 +153,20 @@ Check every applicable item before marking any phase or PR complete:
   * `flutter analyze packages/native_prefetch packages/native_prefetch_dio packages/native_prefetch_http packages/native_prefetch_rhttp` — **PASS** (`No issues found!`).
   * `flutter test` across all 4 packages — **PASS** (`113/113`, `1/1`, `1/1`, `1/1`).
 * **Status:** Phase 2 exit gate met. Ready to begin **Phase 3** (Pure-Swift `NativePrefetchCore` with zero `Flutter.framework`, custom JSON AST/JCS, CryptoKit AEAD, Keychain vault, `AuthRefreshCoordinator` actor, NSE standalone + composable APIs, silent push, `BGAppRefreshTask`, and `beginBackgroundTask` write guards).
+
+### Step 008 — Phase 3 iOS Native Core: Pure-Swift `NativePrefetchCore`, Triggers, Plugin Integration & CI (2026-12-26, Phase 3 — Code Complete; macOS CI / Instruments Sign-Off Pending)
+* **Actions:**
+  * Implemented pure-Swift JSON AST, placeholder substitution, and strict RFC 8785 JCS serializer (`JsonAst.swift`, zero `JSONSerialization`, UTF-16 code-unit key sorting, ECMAScript IEEE 754 shortest round-trip numbers including `5e-324`, unescaped `/`, lone-surrogate rejection) and deterministic `RequestCanonicalizer.swift`.
+  * Implemented `NpfModels.swift`, binary `NPF1` + CryptoKit AES-256-GCM AEAD codec (`NpfCodec.swift`, header AAD binding `bytes[0 ..< 12 + metadata_len]`, fresh 12-byte CSPRNG nonce), and split App Group atomic disk store (`NpfDiskStore.swift`: `Application Support` vs `Caches`, `completeUntilFirstUserAuthentication` + `isExcludedFromBackup`, tag-first writes, `fsync` + POSIX `rename()`, O(k) tag invalidation, `304` header merge + fresh-nonce re-encryption, bounded FIFO write-time eviction, PII-redacted 200-file log cap).
+  * Implemented Keychain vault (`NativePrefetchVault.swift` behind `KeychainStorage` protocol with `SystemKeychainStorage` + `InMemoryKeychainStorage` and `preFirstUnlock` handling), single-flight Swift `actor` `AuthRefreshCoordinator.swift` (double-checked `tokenGeneration` + cross-process timed POSIX `flock` on `auth.lock`), and zero-engine `NativePrefetchEngine.swift` (`URLSession` `.ephemeral` + streaming byte cap `5 MB` / `2 MB` NSE, SSRF regex validation, header sanitization, `429`/`503` `Retry-After` host backoff, cooldown, jitter, `AsyncSemaphore` concurrency caps, `NativeAuthProvider`/`NativeRequestSigner` hooks).
+  * Implemented iOS triggers (`NativePrefetchTriggers.swift`: `NativePrefetchRuntime`, composable `NativePrefetchExtension`, standalone `PrefetchNotificationServiceExtension`, silent push `NativePrefetchBackground.handleRemoteNotification`, and `BGAppRefreshTask` registration/scheduling/cancellation).
+  * Wired all 13 Pigeon methods in `packages/native_prefetch/ios/native_prefetch/Sources/native_prefetch/NativePrefetchPlugin.swift` to `NativePrefetchCore`, wrapping every foreground App Group write in `UIApplication.shared.beginBackgroundTask`, and linked `NativePrefetchCore` in `packages/native_prefetch/ios/native_prefetch/Package.swift` and `packages/native_prefetch/ios/native_prefetch.podspec`.
+  * Authored 5 Swift XCTest suites (`NativePrefetchCoreTests`, `CanonicalizationVectorsTests` covering all 86 vectors + invalid JCS inputs, `NpfCodecAndStoreTests`, `VaultAndAuthCoordinatorTests`, `EngineAndTriggersTests`) and added `.github/workflows/ci.yml` (`macos-15` `swift test` + Flutter + Android jobs).
+  * Recorded [`ADR-0006`](adr/0006-ios-extension-safe-core-and-main-app-background-task-guard.md) (keeping `NativePrefetchCore` 100% `APPLICATION_EXTENSION_API_ONLY`-safe with `beginBackgroundTask` in `NativePrefetchPlugin.swift` and `KeychainStorage` abstraction for macOS `swift test`).
+* **Verification Runs & Observed Outcomes (Windows Host):**
+  * Static Swift invariant check (`native/NativePrefetchCore/Sources`) — **PASS** (zero `import Flutter` or `UIApplication.shared` references).
+  * `flutter pub get` — **PASS**.
+  * `flutter analyze packages/native_prefetch packages/native_prefetch_dio packages/native_prefetch_http packages/native_prefetch_rhttp` — **PASS** (`No issues found!`).
+  * `flutter test` across all 4 packages — **PASS** (`113/113`, `1/1`, `1/1`, `1/1`).
+  * `swift test` (macOS/CI) & Xcode Instruments `< 8 MB` NSE peak RSS trace — **PENDING** (Windows host lacks Swift/Xcode; run `.github/workflows/ci.yml` on `macos-15` and Xcode Instruments on macOS to complete final Phase 3 sign-off).
+* **Status:** Phase 3 implementation complete; ready for macOS CI verification and **Phase 4** (`native_prefetch_dio`, `native_prefetch_http`, `native_prefetch_rhttp`, `NativePrefetchInspectorSheet`).
