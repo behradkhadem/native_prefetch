@@ -36,6 +36,7 @@ public actor AuthRefreshCoordinator {
     private let lockFileUrl: URL
     private let transport: AuthRefreshTransport
     private let lockTimeoutMs: Int64
+    private var inFlightRefresh: Task<AuthSnapshot, Error>?
 
     public init(
         vault: NativePrefetchVault,
@@ -67,8 +68,23 @@ public actor AuthRefreshCoordinator {
             return beforeLock
         }
 
+        // Coalesce concurrent in-process callers onto the active refresh task so
+        // Swift actor reentrancy never causes same-process `flock` self-contention.
+        if let existingTask = inFlightRefresh {
+            return try await existingTask.value
+        }
+
+        let task = Task<AuthSnapshot, Error> {
+            try await self.performLockedRefresh(expectedGeneration: expectedGeneration)
+        }
+        inFlightRefresh = task
+        defer { inFlightRefresh = nil }
+        return try await task.value
+    }
+
+    private func performLockedRefresh(expectedGeneration: Int64) async throws -> AuthSnapshot {
         // Cross-process non-blocking timed flock when running in extension or coordinating with one.
-        let lockFd = try acquireTimedFlock(url: lockFileUrl, timeoutMs: lockTimeoutMs)
+        let lockFd = try await acquireTimedFlock(url: lockFileUrl, timeoutMs: lockTimeoutMs)
         defer { releaseFlock(fd: lockFd) }
 
         // Re-check vault after acquiring cross-process lock.
@@ -138,7 +154,7 @@ public actor AuthRefreshCoordinator {
 
     // MARK: - Cross-Process Timed POSIX `flock`
 
-    private func acquireTimedFlock(url: URL, timeoutMs: Int64) throws -> Int32 {
+    private func acquireTimedFlock(url: URL, timeoutMs: Int64) async throws -> Int32 {
         let parent = url.deletingLastPathComponent()
         try? FileManager.default.createDirectory(at: parent, withIntermediateDirectories: true)
 
@@ -160,7 +176,7 @@ public actor AuthRefreshCoordinator {
                 close(fd)
                 throw AuthRefreshError.lockTimeout
             }
-            usleep(15_000) // 15 ms poll
+            try await Task.sleep(nanoseconds: 15_000_000) // 15 ms poll
         }
     }
 

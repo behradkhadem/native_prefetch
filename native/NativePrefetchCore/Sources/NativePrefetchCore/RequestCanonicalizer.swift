@@ -402,21 +402,23 @@ public enum RequestCanonicalizer {
     }
 
     private static func collapseAsciiWhitespace(_ input: String) -> String {
-        var result = ""
+        var scalars: [Unicode.Scalar] = []
+        scalars.reserveCapacity(input.unicodeScalars.count)
         var inWhitespace = false
-        for ch in input {
-            if ch == " " || ch == "\t" || ch == "\r" || ch == "\n" {
-                if !result.isEmpty {
+        for scalar in input.unicodeScalars {
+            let v = scalar.value
+            if v == 0x20 || v == 0x09 || v == 0x0D || v == 0x0A {
+                if !scalars.isEmpty {
                     inWhitespace = true
                 }
             } else {
                 if inWhitespace {
-                    result.append(" ")
+                    scalars.append(Unicode.Scalar(0x20)!)
                     inWhitespace = false
                 }
-                result.append(ch)
+                scalars.append(scalar)
             }
         }
-        return result
+        return String(String.UnicodeScalarView(scalars))
     }
 }

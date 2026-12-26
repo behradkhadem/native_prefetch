@@ -100,7 +100,7 @@ final class EngineAndTriggersTests: XCTestCase {
     func testHeaderSanitizationAndCooldownAndBackoff() async throws {
         try writeSampleManifest()
         let nowHolder = NSLock()
-        var currentNowMs: Int64 = 1_700_000_000_000
+        let currentNowMs: Int64 = 1_700_000_000_000
 
         let transport = MockHttpTransport { req, _, _ in
             if req.url?.path.contains("threads/ab12") == true {
