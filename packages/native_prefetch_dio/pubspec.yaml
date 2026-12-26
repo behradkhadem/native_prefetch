@@ -1,6 +1,6 @@
 name: native_prefetch_dio
 description: "Dio adapter for native_prefetch zero-engine background HTTP prefetching."
-version: 0.1.0
+version: 1.0.0
 repository: https://github.com/behradkhadem/native_prefetch
 issue_tracker: https://github.com/behradkhadem/native_prefetch/issues
 resolution: workspace
@@ -13,7 +13,7 @@ dependencies:
   dio: ^5.7.0
   flutter:
     sdk: flutter
-  native_prefetch: ^0.1.0
+  native_prefetch: ^1.0.0
 
 dev_dependencies:
   flutter_lints: ^6.0.0

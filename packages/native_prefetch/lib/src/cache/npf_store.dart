@@ -227,9 +227,11 @@ class NpfCacheStore {
     } on PathNotFoundException {
       // Ignore concurrent deletion.
     } on FileSystemException catch (e) {
-      if (e.osError?.errorCode != 2 /* ENOENT */) {
-        rethrow;
+      final int? code = e.osError?.errorCode;
+      if (code == 2 /* ENOENT */ || code == 32 /* Windows ERROR_SHARING_VIOLATION */) {
+        return;
       }
+      rethrow;
     }
   }
 

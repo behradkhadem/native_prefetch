@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name             = 'NativePrefetchCore'
-  s.version          = '0.1.0'
+  s.version          = '1.0.0'
   s.summary          = 'Standalone pure-Swift core for native_prefetch (zero Flutter.framework dependency).'
   s.description      = <<-DESC
 Pure-Swift background HTTP prefetching engine, RFC 8785 JCS canonicalizer,
