@@ -220,3 +220,18 @@ Check every applicable item before marking any phase or PR complete:
   * `android-native` (`ubuntu-latest`, JDK 21, Gradle 9.3.1, AGP 9.1.1): **PASS** (`./gradlew :native_prefetch:testDebugUnitTest`, 100% vector parity).
   * `ios-native-swift` (`macos-15`): **PASS** (zero `Flutter.framework`/`UIApplication.shared` check + `swift test --enable-code-coverage`, 16/16 Swift tests including 86/86 conformance vectors and 12-way single-flight `AuthRefreshCoordinator`).
 * **Status:** All 3 CI pipelines are green. Ready for physical-device profiling (Xcode Instruments `< 8 MB` NSE RSS) and `v1.0.0` publishing.
+
+
+### Step 012 — Lower Minimum Supported SDK to Flutter 3.32 / Dart 3.8 (2026-12-26)
+* **Actions:**
+  * Lowered Dart SDK constraint from `^3.13.4` to `^3.8.0` across workspace root, all 4 packages, and `example/pubspec.yaml`.
+  * Aligned `flutter:` constraint to `'>=3.32.0'` across `native_prefetch`, `native_prefetch_dio`, `native_prefetch_http`, and `native_prefetch_rhttp`.
+  * Expanded `.github/workflows/ci.yml` `flutter-workspace` job to a matrix covering both Flutter `3.32.0` and `stable`.
+* **Verification Runs & Observed Outcomes:**
+  * `flutter pub get` — **PASS**.
+  * `flutter analyze packages/native_prefetch packages/native_prefetch_dio packages/native_prefetch_http packages/native_prefetch_rhttp` — **PASS** (`No issues found!`).
+  * `flutter test packages/native_prefetch/test` — **PASS** (`120/120`).
+  * `flutter test packages/native_prefetch_dio/test` — **PASS** (`7/7`).
+  * `flutter test packages/native_prefetch_http/test` — **PASS** (`5/5`).
+  * `flutter test packages/native_prefetch_rhttp/test` — **PASS** (`4/4`).
+* **Status:** Pushed to `main`; awaiting GitHub Actions CI matrix verification on Flutter `3.32.0` and `stable`.

@@ -2,7 +2,7 @@ name: native_prefetch_workspace
 publish_to: none
 
 environment:
-  sdk: ^3.13.4
+  sdk: ^3.8.0
 
 workspace:
   - packages/native_prefetch
