@@ -1,6 +1,7 @@
 /// In-app debug inspector widget for live `.npf` cache and diagnostics.
 library;
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 import '../../native_prefetch.dart';

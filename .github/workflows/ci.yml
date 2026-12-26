@@ -34,8 +34,10 @@ jobs:
         with:
           channel: stable
       - run: flutter pub get
+      - working-directory: packages/native_prefetch/example
+        run: flutter build apk --config-only
       - working-directory: packages/native_prefetch/example/android
-        run: ./gradlew :native_prefetch:testDebugUnitTest
+        run: chmod +x gradlew && ./gradlew :native_prefetch:testDebugUnitTest
 
   ios-native-swift:
     name: iOS Pure-Swift NativePrefetchCore Tests

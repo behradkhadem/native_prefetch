@@ -204,7 +204,7 @@ public final class NpfDiskStore: @unchecked Sendable {
         try writeAtomicFile(data: Data(serialized.utf8), to: backoffFileUrl)
     }
 
-    public func activeBackoff(forHost host: String, nowMs: Int64 = Self.currentEpochMs()) -> BackoffEntry? {
+    public func activeBackoff(forHost host: String, nowMs: Int64 = NpfDiskStore.currentEpochMs()) -> BackoffEntry? {
         guard let entry = readBackoffMap()[host.lowercased()] else { return nil }
         return nowMs < entry.backoffUntilMs ? entry : nil
     }
@@ -219,7 +219,7 @@ public final class NpfDiskStore: @unchecked Sendable {
         body: Data,
         dek: Data?,
         maxCacheSizeMb: Int = 50,
-        nowMs: Int64 = Self.currentEpochMs()
+        nowMs: Int64 = NpfDiskStore.currentEpochMs()
     ) throws {
         try ensureDirectories()
         let encoded = try NpfCodec.encode(metadata: metadata, body: body, dek: dek)
@@ -240,7 +240,7 @@ public final class NpfDiskStore: @unchecked Sendable {
         body: Data,
         dek: Data?,
         maxCacheSizeMb: Int = 50,
-        nowMs: Int64 = Self.currentEpochMs()
+        nowMs: Int64 = NpfDiskStore.currentEpochMs()
     ) throws {
         try ensureDirectories()
         let encoded = try NpfCodec.encodeRawMetadata(
@@ -278,7 +278,7 @@ public final class NpfDiskStore: @unchecked Sendable {
         ttlSeconds: Int64,
         source: String,
         dek: Data?,
-        nowMs: Int64 = Self.currentEpochMs()
+        nowMs: Int64 = NpfDiskStore.currentEpochMs()
     ) throws -> NotModifiedUpdateResult {
         let url = entryUrl(for: cacheKey)
         guard let existingData = try? Data(contentsOf: url) else {
@@ -363,7 +363,7 @@ public final class NpfDiskStore: @unchecked Sendable {
     /// 2. Delete expired entries (`expiresAtMs < nowMs`) + corresponding tags.
     /// 3. If total `entries/` bytes > `maxCacheSizeMb`, evict oldest by ascending `mtime`
     ///    until total size `<= 85%` of budget.
-    public func runWriteTimeEviction(maxCacheSizeMb: Int, nowMs: Int64 = Self.currentEpochMs()) {
+    public func runWriteTimeEviction(maxCacheSizeMb: Int, nowMs: Int64 = NpfDiskStore.currentEpochMs()) {
         guard let urls = try? fileManager.contentsOfDirectory(
             at: entriesDir,
             includingPropertiesForKeys: [.fileSizeKey, .contentModificationDateKey],
@@ -464,7 +464,7 @@ public final class NpfDiskStore: @unchecked Sendable {
         return records
     }
 
-    public func getStats(nowMs: Int64 = Self.currentEpochMs()) -> PrefetchStats {
+    public func getStats(nowMs: Int64 = NpfDiskStore.currentEpochMs()) -> PrefetchStats {
         var entryCount: Int64 = 0
         var totalBytes: Int64 = 0
 

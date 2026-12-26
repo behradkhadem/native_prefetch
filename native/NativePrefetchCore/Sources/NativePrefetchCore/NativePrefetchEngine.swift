@@ -188,7 +188,7 @@ public final class NativePrefetchEngine: @unchecked Sendable {
         vault: NativePrefetchVault,
         authCoordinator: AuthRefreshCoordinator,
         transport: NativePrefetchHttpTransport = URLSessionHttpTransport(),
-        clockMs: @escaping @Sendable () -> Int64 = NpfDiskStore.currentEpochMs
+        clockMs: @escaping @Sendable () -> Int64 = { NpfDiskStore.currentEpochMs() }
     ) {
         self.diskStore = diskStore
         self.vault = vault
