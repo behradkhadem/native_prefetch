@@ -1,0 +1,43 @@
+# native_prefetch
+
+> Zero-engine native background HTTP prefetching and lock-free atomic `.npf` (`NPF1`) shared disk caching for Flutter (iOS 15+ and Android API 24+), with drop-in adapters for `dio`, `package:http`, and `rhttp`.
+
+## Core Invariants (Never Violate)
+
+1. **Zero Background Flutter Engine:** Background triggers (iOS NSE, silent push, `BGAppRefreshTask`, Android FCM, `WorkManager`) run in pure Swift (`native/NativePrefetchCore`) or pure Kotlin (`packages/native_prefetch/android`) — never start a `FlutterEngine` or Dart isolate.
+2. **Zero `Flutter.framework` in `NativePrefetchCore`:** Keeps iOS `UNNotificationServiceExtension` under 8 MB RSS (24 MB Apple Jetsam ceiling).
+3. **Strict Adapter Isolation:** `native_prefetch_dio`, `native_prefetch_http`, and `native_prefetch_rhttp` depend only on `native_prefetch` + their single HTTP client.
+4. **Lock-Free Atomic `.npf` Dropbox:** No shared SQLite/Hive across processes. Tag-first write -> `entries/<key>.npf.tmp.<pid>.<tid>` -> `fsync` -> atomic `rename()`. Foreground Dart reads are strictly read-only (`dart:io`).
+5. **Split Retention:** Config (`manifest.json`, `runtime_headers.json`, `backoff.json`, Tink vault) lives in `Application Support` (iOS) / `noBackupFilesDir` (Android). Purgeable `entries/`, `tags/`, `logs/` live in `Caches` / `cacheDir`.
+6. **Two-Phase Startup:** Call `await NativePrefetch.attach(...)` on the critical path (`< 3 ms`) and `unawaited(NativePrefetch.configure(...))` non-blocking.
+7. **Allowlisted Endpoints Only:** Push payloads pass `endpoint_id` + regex-validated `params`, never arbitrary URLs.
+8. **Cross-Language Parity:** URL query sorting uses unsigned UTF-8 byte order; `POST` JSON bodies use strict RFC 8785 JCS (UTF-16 code-unit key sort). All 3 runtimes pass `spec/canonicalization_vectors.json`.
+
+## Wiki Guides (For Humans & AI Agents)
+
+- [AI Agent Integration Guide](wiki/AI-Agent-Integration-Guide.md): Start here if you are an AI agent integrating `native_prefetch` into a user's Flutter app.
+- [Wiki Home](wiki/Home.md): Full documentation map.
+- [Getting Started](wiki/Getting-Started.md): Installation, `attach()`/`configure()`, first endpoint, and adapter wiring.
+- [iOS Setup Guide](wiki/iOS-Setup-Guide.md): App Groups, Keychain Access Groups, `Info.plist`, NSE + `NativePrefetchCore`, `BGAppRefreshTask`.
+- [Android Setup Guide](wiki/Android-Setup-Guide.md): `NativePrefetchFcmReceiver` (Mode A & B), `WorkManager`, Google Tink + Keystore vault, ProGuard/R8.
+- [HTTP Adapters & Policies](wiki/HTTP-Adapters.md): `NativePrefetchDioInterceptor`, `NativePrefetchHttpClient`, `NativePrefetchRhttpInterceptor`, `PrefetchPolicy`, `Vary` headers, `writeThroughOnNetwork`.
+- [Authentication & Security](wiki/Authentication-and-Security.md): Mode 1 passive headers, Mode 2 native OAuth2 `AuthRefreshCoordinator`, `NativeAuthProvider`/`NativeRequestSigner`, AES-256-GCM AEAD, header sanitization, SSRF protection.
+- [Architecture & Internals](wiki/Architecture-and-Internals.md): `NPF1` binary wire format, atomic dropbox, RFC 8785 JCS, `304 Not Modified`, FIFO eviction, O(k) tag invalidation.
+- [CLI, Inspector & Troubleshooting](wiki/CLI-Inspector-and-Troubleshooting.md): `dart run native_prefetch:doctor`, `NativePrefetchInspectorSheet`, benchmarks, and common failure modes.
+
+## Authoritative Specs & Contributor Docs
+
+- [Engineering Specification](docs/SPEC.md): Normative specification for wire formats, Pigeon RPCs, security, and phase gates.
+- [Product & Architecture PRD](docs/prd.md): Architectural rationale and requirements.
+- [Architecture Decision Records](docs/adr/README.md): Numbered ADRs explaining design trade-offs and OS workarounds.
+- [Engineering Harness](docs/harness.md): Phase status tracker, invariant checklist, and verification commands.
+- [Contributor Agent Rules](AGENTS.md): Canonical instructions for AI agents modifying this repository.
+- [Conformance Test Vectors](spec/canonicalization_vectors.json): 86 shared Dart/Swift/Kotlin golden canonicalization vectors.
+
+## Packages
+
+- `packages/native_prefetch`: Core Flutter plugin, `NPF1` codec, canonicalizer, native Android/iOS engines, `doctor` CLI, `NativePrefetchInspectorSheet`.
+- `packages/native_prefetch_dio`: `dio` interceptor adapter (`NativePrefetchDioInterceptor`).
+- `packages/native_prefetch_http`: `package:http` client adapter (`NativePrefetchHttpClient`).
+- `packages/native_prefetch_rhttp`: `rhttp` interceptor adapter (`NativePrefetchRhttpInterceptor`).
+- `native/NativePrefetchCore`: Standalone pure-Swift package (SwiftPM + CocoaPods, zero `Flutter.framework`).

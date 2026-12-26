@@ -237,3 +237,12 @@ Check every applicable item before marking any phase or PR complete:
   * `flutter test packages/native_prefetch_rhttp/test` — **PASS** (`4/4`).
   * **GitHub Actions CI:** **PASS** across all 4 jobs (`Flutter & Dart Workspace (3.32.0)`, `Flutter & Dart Workspace (stable)`, `Android Pure-Kotlin Unit Tests`, `iOS Pure-Swift NativePrefetchCore Tests`).
 * **Status:** All CI pipelines green on Flutter `3.32.0` and `stable`.
+
+
+### Step 013 — GitHub Documentation, Wiki & AI-Agent Guides (2026-12-26)
+* **Actions:**
+  * Revamped root [`README.md`](../README.md) with architecture diagram, accurate `v1.0.0` API quick start, package table, wiki index, and AI-agent pointers.
+  * Added root [`llms.txt`](../llms.txt) for AI coding agent discovery.
+  * Authored full GitHub Wiki in [`wiki/`](../wiki/Home.md): `Home.md`, `_Sidebar.md`, `Getting-Started.md`, `iOS-Setup-Guide.md`, `Android-Setup-Guide.md`, `HTTP-Adapters.md`, `Authentication-and-Security.md`, `Architecture-and-Internals.md`, `CLI-Inspector-and-Troubleshooting.md`, and `AI-Agent-Integration-Guide.md`.
+  * Polished package READMEs for `native_prefetch`, `native_prefetch_dio`, `native_prefetch_http`, and `native_prefetch_rhttp`.
+* **Verification:** Documentation-only changes; all code snippets verified directly against `lib/native_prefetch.dart`, `prefetch_manifest.dart`, `prefetch_policy.dart`, `auth_models.dart`, `inspector_sheet.dart`, and adapter packages.
