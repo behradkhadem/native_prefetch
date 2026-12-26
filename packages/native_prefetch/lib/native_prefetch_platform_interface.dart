@@ -6,6 +6,8 @@ import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'src/platform/native_prefetch_api.g.dart';
 import 'src/platform/pigeon_native_prefetch_platform.dart';
 
+export 'src/platform/native_prefetch_api.g.dart';
+
 /// Abstract platform bridge implemented by [PigeonNativePrefetchPlatform] and
 /// mockable in unit tests via `MockPlatformInterfaceMixin`.
 abstract class NativePrefetchPlatform extends PlatformInterface {

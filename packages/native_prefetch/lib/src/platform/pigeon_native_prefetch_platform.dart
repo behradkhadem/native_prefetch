@@ -2,7 +2,6 @@
 library;
 
 import '../../native_prefetch_platform_interface.dart';
-import 'native_prefetch_api.g.dart';
 
 /// Pigeon-backed implementation of [NativePrefetchPlatform].
 class PigeonNativePrefetchPlatform extends NativePrefetchPlatform {

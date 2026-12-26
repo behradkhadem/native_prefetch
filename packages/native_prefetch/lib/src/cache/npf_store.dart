@@ -147,6 +147,39 @@ class NpfCacheStore {
     }
   }
 
+  /// Lists metadata summaries for all readable `.npf` files in `entries/`.
+  ///
+  /// Strictly read-only; skips corrupt or concurrently deleted files.
+  /// Sorted by `fetchedAtMs` descending (newest first).
+  Future<List<NpfEntrySummary>> listEntrySummaries() async {
+    final Directory dir = entriesDir;
+    if (!await dir.exists()) {
+      return const <NpfEntrySummary>[];
+    }
+    final List<NpfEntrySummary> summaries = <NpfEntrySummary>[];
+    await for (final FileSystemEntity entity in dir.list(followLinks: false)) {
+      if (entity is! File) {
+        continue;
+      }
+      final String name = _basename(entity.path);
+      if (!name.endsWith('.npf')) {
+        continue;
+      }
+      final String cacheKey = name.substring(0, name.length - 4);
+      try {
+        final Uint8List bytes = await entity.readAsBytes();
+        summaries.add(NpfCodec.decodeSummary(bytes, cacheKey: cacheKey));
+      } catch (_) {
+        // Ignore corrupt or concurrently deleted files during inspection.
+      }
+    }
+    summaries.sort(
+      (NpfEntrySummary a, NpfEntrySummary b) =>
+          b.metadata.fetchedAtMs.compareTo(a.metadata.fetchedAtMs),
+    );
+    return summaries;
+  }
+
   /// Atomic tag-first `.npf` write helper for unit & cross-runtime tests.
   ///
   /// Follows `docs/SPEC.md` §4.4 write protocol:

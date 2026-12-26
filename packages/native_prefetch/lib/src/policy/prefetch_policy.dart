@@ -4,19 +4,58 @@ library;
 /// Resolution policy used by foreground HTTP client adapters.
 enum PrefetchPolicy {
   /// Return a fresh `.npf` entry immediately; fall back to network on miss/stale.
-  cacheFirst,
+  cacheFirst('cacheFirst'),
 
   /// Return a fresh `.npf` entry and immediately unlink the entry and its tag.
-  consumeOnce,
+  consumeOnce('consumeOnce'),
 
   /// Attempt network first; fall back to `.npf` cache on connection failure.
-  networkFirst,
+  networkFirst('networkFirst'),
 
   /// Resolve strictly from `.npf` cache without issuing a network request.
-  cacheOnly,
+  cacheOnly('cacheOnly'),
 
   /// Bypass `.npf` cache completely.
-  networkOnly,
+  networkOnly('networkOnly');
+
+  const PrefetchPolicy(this.wireValue);
+
+  /// Canonical wire value for [NativePrefetchHeaders.policyHeader].
+  final String wireValue;
+
+  /// Parses a [NativePrefetchHeaders.policyHeader] value (camelCase or
+  /// snake_case, case-insensitive). Returns `null` if unrecognized.
+  static PrefetchPolicy? tryParse(String? raw) {
+    if (raw == null) {
+      return null;
+    }
+    final String normalized = raw.trim().toLowerCase().replaceAll('_', '');
+    return switch (normalized) {
+      'cachefirst' => PrefetchPolicy.cacheFirst,
+      'consumeonce' => PrefetchPolicy.consumeOnce,
+      'networkfirst' => PrefetchPolicy.networkFirst,
+      'cacheonly' => PrefetchPolicy.cacheOnly,
+      'networkonly' => PrefetchPolicy.networkOnly,
+      _ => null,
+    };
+  }
+}
+
+/// Thrown by foreground adapters when [PrefetchPolicy.cacheOnly] misses.
+class NativePrefetchCacheMissException implements Exception {
+  const NativePrefetchCacheMissException({
+    required this.url,
+    required this.cacheKey,
+    this.reason = 'No fresh .npf cache entry found for cacheOnly request.',
+  });
+
+  final String url;
+  final String cacheKey;
+  final String reason;
+
+  @override
+  String toString() =>
+      'NativePrefetchCacheMissException(url: $url, cacheKey: $cacheKey): $reason';
 }
 
 /// Identifies the execution context that populated a `.npf` entry.

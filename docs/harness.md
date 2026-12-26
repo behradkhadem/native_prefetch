@@ -26,7 +26,7 @@ Before starting any implementation task:
 | **Phase 1** | 80+ conformance vectors, Dart canonicalizer (URL + JCS), `NPF1` codec, AES-GCM, Pigeon | `DONE` | 100% vector parity in `dart test` + AEAD tamper tests |
 | **Phase 2** | Pure Kotlin engine, Tink vault, `AuthRefreshCoordinator`, FCM receiver, `WorkManager` | `DONE` | 100% vector parity in `./gradlew test` + gzip/SSRF/304 tests |
 | **Phase 3** | Pure-Swift `NativePrefetchCore` (zero `Flutter.framework`), NSE, `BGAppRefreshTask` | `DONE (MACOS CI PENDING)` | 100% vector parity in `swift test` + `< 8 MB` NSE RSS trace |
-| **Phase 4** | `native_prefetch_dio`, `native_prefetch_http`, `native_prefetch_rhttp`, Inspector UI | `PENDING` | Full adapter policy & isolate offload tests |
+| **Phase 4** | `native_prefetch_dio`, `native_prefetch_http`, `native_prefetch_rhttp`, Inspector UI | `DONE` | Full adapter policy & isolate offload tests |
 | **Phase 5** | `doctor` CLI, 2,000-iteration concurrency stress suite, benchmarks, `v1.0.0` release | `PENDING` | Zero corrupt reads / zero `0xdead10cc` + doctor & benchmark sign-off |
 
 ---
@@ -170,3 +170,18 @@ Check every applicable item before marking any phase or PR complete:
   * `flutter test` across all 4 packages — **PASS** (`113/113`, `1/1`, `1/1`, `1/1`).
   * `swift test` (macOS/CI) & Xcode Instruments `< 8 MB` NSE peak RSS trace — **PENDING** (Windows host lacks Swift/Xcode; run `.github/workflows/ci.yml` on `macos-15` and Xcode Instruments on macOS to complete final Phase 3 sign-off).
 * **Status:** Phase 3 implementation complete; ready for macOS CI verification and **Phase 4** (`native_prefetch_dio`, `native_prefetch_http`, `native_prefetch_rhttp`, `NativePrefetchInspectorSheet`).
+
+### Step 009 — Phase 4 Foreground Client Adapters & Debug Inspector UI (2026-12-26, Phase 4 — Exit Gate Passed)
+* **Actions:**
+  * Extended core `packages/native_prefetch`: added `PrefetchPolicy.wireValue` / `tryParse()`, `NativePrefetchCacheMissException`, `prehashedUserScope` support in `RequestCanonicalizer.canonicalize()`, metadata-only `NpfCodec.decodeSummary()` / `NpfCacheStore.listEntrySummaries()`, `NativePrefetch.listCachedEntries()`, and `NativePrefetch.getBackoffHosts()`. Exported Pigeon message types from `native_prefetch_platform_interface.dart`.
+  * Implemented `packages/native_prefetch_dio` (`NativePrefetchDioInterceptor`): full support for all 5 policies (`cacheFirst`, `consumeOnce`, `networkFirst` fallback on connection/timeout errors, `cacheOnly`, `networkOnly`), per-request `x-native-prefetch-policy` stripping, `POST` JSON canonicalization (including DTOs exposing `toJson()`), `> 50 KB` `Isolate.run(...)` JSON decoding, diagnostic headers (`x-native-prefetch`, `x-native-prefetch-source`, `x-native-prefetch-age`), and optional `writeThroughOnNetwork`.
+  * Implemented `packages/native_prefetch_http` (`NativePrefetchHttpClient`): full `http.BaseClient` wrapper with unmodifiable-map-safe header cloning before stripping `x-native-prefetch-policy`, all 5 policies, `networkFirst` fallback, and `http.StreamedResponse` synthesis.
+  * Implemented `packages/native_prefetch_rhttp` (`NativePrefetchRhttpInterceptor`): `SimpleInterceptor` (`beforeRequest` / `onError`) with query-aware URL canonicalization, `HttpBody.json`/`.text`/`.bytes` support, multi-value `HttpHeaders` mapping, `HttpExpectBody.text`/`.bytes`/`.stream` resolution via `Interceptor.resolve(...)`, and `networkFirst` fallback.
+  * Implemented `NativePrefetchInspectorSheet` (`lib/src/ui/inspector_sheet.dart`) with Cache, Logs, and Backoff/Manual Trigger tabs, plus widget tests (`test/inspector_sheet_test.dart`).
+* **Verification Runs & Observed Outcomes:**
+  * `flutter analyze packages/native_prefetch packages/native_prefetch_dio packages/native_prefetch_http packages/native_prefetch_rhttp` — **PASS** (`No issues found!`).
+  * `flutter test packages/native_prefetch/test` — **PASS** (`114/114`).
+  * `flutter test packages/native_prefetch_dio/test` — **PASS** (`7/7`).
+  * `flutter test packages/native_prefetch_http/test` — **PASS** (`5/5`).
+  * `flutter test packages/native_prefetch_rhttp/test` — **PASS** (`4/4`).
+* **Status:** Phase 4 exit gate met. Ready to begin **Phase 5** (`dart run native_prefetch:doctor`, 2,000-iteration concurrency stress suite, benchmarks, and `v1.0.0` release prep).

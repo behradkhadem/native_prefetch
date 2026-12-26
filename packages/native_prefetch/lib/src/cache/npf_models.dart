@@ -246,3 +246,35 @@ class NpfReadResult {
 
   bool get isHit => status == NpfReadStatus.hit && entry != null;
 }
+
+/// Lightweight metadata-only summary of an `.npf` entry for debug inspection.
+@immutable
+class NpfEntrySummary {
+  const NpfEntrySummary({
+    required this.cacheKey,
+    required this.metadata,
+    required this.isEncrypted,
+    required this.totalFileBytes,
+  });
+
+  final String cacheKey;
+  final NpfMetadata metadata;
+  final bool isEncrypted;
+  final int totalFileBytes;
+}
+
+/// Per-host `Retry-After` circuit-breaker entry from `backoff.json`.
+@immutable
+class BackoffHostState {
+  const BackoffHostState({
+    required this.host,
+    required this.backoffUntilMs,
+    required this.reasonStatus,
+  });
+
+  final String host;
+  final int backoffUntilMs;
+  final int reasonStatus;
+
+  bool isActive(int nowMs) => backoffUntilMs > nowMs;
+}

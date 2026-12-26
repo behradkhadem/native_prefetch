@@ -17,6 +17,65 @@ import 'npf_models.dart';
 abstract final class NpfCodec {
   static final Random _secureRandom = Random.secure();
 
+  /// Parses only the `NPF1` fixed header and metadata JSON without decrypting
+  /// the payload body, for lightweight debug inspection.
+  static NpfEntrySummary decodeSummary(
+    Uint8List bytes, {
+    required String cacheKey,
+  }) {
+    if (bytes.length < NpfFormat.fixedHeaderBytes) {
+      throw const NpfCorruptOrTamperedException(
+        'NPF1 file shorter than 12-byte fixed header.',
+      );
+    }
+    for (int i = 0; i < 4; i++) {
+      if (bytes[i] != NpfFormat.magicBytes[i]) {
+        throw const NpfCorruptOrTamperedException('Invalid NPF1 magic bytes.');
+      }
+    }
+    final ByteData headerView = ByteData.sublistView(
+      bytes,
+      0,
+      NpfFormat.fixedHeaderBytes,
+    );
+    final int flags = headerView.getUint16(4, Endian.big);
+    final int reserved = headerView.getUint16(6, Endian.big);
+    final int metadataLen = headerView.getUint32(8, Endian.big);
+    if ((flags & ~NpfFormat.flagBodyEncryptedAes256Gcm) != 0 || reserved != 0) {
+      throw const NpfCorruptOrTamperedException('Invalid NPF1 header flags.');
+    }
+    if (metadataLen == 0 ||
+        metadataLen > NpfFormat.maxMetadataBytes ||
+        NpfFormat.fixedHeaderBytes + metadataLen > bytes.length) {
+      throw const NpfCorruptOrTamperedException(
+        'Invalid NPF1 metadata length.',
+      );
+    }
+    final String metaJsonStr = utf8.decode(
+      bytes.sublist(
+        NpfFormat.fixedHeaderBytes,
+        NpfFormat.fixedHeaderBytes + metadataLen,
+      ),
+    );
+    final Object? decoded = jsonDecode(metaJsonStr);
+    if (decoded is! Map<Object?, Object?>) {
+      throw const NpfCorruptOrTamperedException(
+        'NPF1 metadata is not a JSON object.',
+      );
+    }
+    final NpfMetadata metadata = NpfMetadata.fromJson(
+      decoded.map<String, Object?>(
+        (Object? k, Object? v) => MapEntry<String, Object?>(k.toString(), v),
+      ),
+    );
+    return NpfEntrySummary(
+      cacheKey: cacheKey,
+      metadata: metadata,
+      isEncrypted: (flags & NpfFormat.flagBodyEncryptedAes256Gcm) != 0,
+      totalFileBytes: bytes.length,
+    );
+  }
+
   /// Encodes [metadata] and [bodyBytes] into an `NPF1` binary byte buffer.
   ///
   /// When [dekBytes] is provided (must be 32 bytes), sets

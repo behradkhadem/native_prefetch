@@ -14,7 +14,6 @@ import 'src/cache/canonicalizer.dart';
 import 'src/cache/npf_models.dart';
 import 'src/cache/npf_store.dart';
 import 'src/manifest/prefetch_manifest.dart';
-import 'src/platform/native_prefetch_api.g.dart';
 import 'src/policy/prefetch_policy.dart';
 
 export 'src/auth/auth_models.dart';
@@ -323,6 +322,63 @@ class NativePrefetch {
       latencyMs: msg.latencyMs,
       bodyBytes: msg.bodyBytes,
     );
+  }
+
+  /// Lists metadata summaries of all `.npf` entries currently on disk
+  /// (read-only `dart:io`, newest-first).
+  static Future<List<NpfEntrySummary>> listCachedEntries() async {
+    final NpfCacheStore? currentStore = _store;
+    if (currentStore == null) {
+      return const <NpfEntrySummary>[];
+    }
+    return currentStore.listEntrySummaries();
+  }
+
+  /// Reads per-host `Retry-After` backoff state from `<config_root>/backoff.json`
+  /// (read-only `dart:io`).
+  static Future<Map<String, BackoffHostState>> getBackoffHosts() async {
+    final String? configDir = _configDirPath;
+    if (configDir == null || configDir.isEmpty) {
+      return const <String, BackoffHostState>{};
+    }
+    final String sep =
+        configDir.endsWith('/') || configDir.endsWith(r'\')
+            ? ''
+            : Platform.pathSeparator;
+    final File backoffFile = File('$configDir${sep}backoff.json');
+    try {
+      if (!await backoffFile.exists()) {
+        return const <String, BackoffHostState>{};
+      }
+      final Object? decoded = jsonDecode(await backoffFile.readAsString());
+      if (decoded is! Map<Object?, Object?>) {
+        return const <String, BackoffHostState>{};
+      }
+      final Object? hostsObj = decoded['hosts'];
+      if (hostsObj is! Map<Object?, Object?>) {
+        return const <String, BackoffHostState>{};
+      }
+      final Map<String, BackoffHostState> result = <String, BackoffHostState>{};
+      for (final MapEntry<Object?, Object?> entry in hostsObj.entries) {
+        final Object? host = entry.key;
+        final Object? value = entry.value;
+        if (host is! String || value is! Map<Object?, Object?>) {
+          continue;
+        }
+        final Object? until = value['backoffUntilMs'];
+        final Object? status = value['reasonStatus'];
+        if (until is int && status is int) {
+          result[host] = BackoffHostState(
+            host: host,
+            backoffUntilMs: until,
+            reasonStatus: status,
+          );
+        }
+      }
+      return result;
+    } catch (_) {
+      return const <String, BackoffHostState>{};
+    }
   }
 
   /// Resets in-memory singleton state for unit tests.

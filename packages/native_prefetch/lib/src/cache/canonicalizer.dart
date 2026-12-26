@@ -72,6 +72,9 @@ abstract final class RequestCanonicalizer {
   ///
   /// [body] may be `null`, a `String`, raw `Uint8List`/`List<int>`, or a
   /// JSON-serializable `Map`/`List` (when [contentType] is JSON).
+  ///
+  /// If [prehashedUserScope] is provided (e.g. `NativePrefetch.userScope`), it
+  /// is used directly without re-hashing [userId].
   static CanonicalizedRequest canonicalize({
     required String method,
     required String url,
@@ -80,6 +83,7 @@ abstract final class RequestCanonicalizer {
     List<String> varyHeaders = const <String>[],
     Map<String, String> requestHeaders = const <String, String>{},
     String? userId,
+    String? prehashedUserScope,
   }) {
     final String normMethod = method.trim().toUpperCase();
     final String normalizedUrl = normalizeUrl(url);
@@ -103,7 +107,10 @@ abstract final class RequestCanonicalizer {
 
     final ({String varyString, List<String> missing}) varyResult =
         _canonicalizeVaryHeaders(varyHeaders, requestHeaders);
-    final String userScope = hashUserScope(userId);
+    final String userScope =
+        prehashedUserScope != null && prehashedUserScope.isNotEmpty
+            ? prehashedUserScope
+            : hashUserScope(userId);
     final String canonicalString =
         '$normMethod|$normalizedUrl|$bodySha256|${varyResult.varyString}|$userScope';
     final String cacheKey = sha256
