@@ -29,3 +29,4 @@ Create a new ADR whenever you:
 | [0004](0004-pure-dart-aes-gcm-cryptography.md) | Pure-Dart `package:cryptography` for Foreground AES-256-GCM AEAD | Accepted | 2026-12-25 |
 | [0005](0005-pure-kotlin-json-ast-and-jcs.md) | Pure-Kotlin JSON AST & RFC 8785 JCS Serializer on Android | Accepted | 2026-12-25 |
 | [0006](0006-ios-extension-safe-core-and-main-app-background-task-guard.md) | Extension-Safe `NativePrefetchCore` & Main-App `beginBackgroundTask` Write Guard | Accepted | 2026-12-26 |
+| [0007](0007-ios-swiftpm-root-manifest-and-git-podspec-after-cocoapods-trunk-freeze.md) | Root SwiftPM Manifest & Git-Based Podspec After CocoaPods Trunk Freeze | Accepted | 2026-12-27 |

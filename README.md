@@ -55,11 +55,11 @@ flowchart LR
 
 | Package | Version | Path | Description |
 | :--- | :---: | :--- | :--- |
-| `native_prefetch` | `1.0.0` | [`packages/native_prefetch`](packages/native_prefetch) | Core Flutter plugin, `NPF1` codec, canonicalizer, native engines, `doctor` CLI, and `NativePrefetchInspectorSheet` UI |
+| `native_prefetch` | `1.0.1` | [`packages/native_prefetch`](packages/native_prefetch) | Core Flutter plugin, `NPF1` codec, canonicalizer, native engines, `doctor` CLI, and `NativePrefetchInspectorSheet` UI |
 | `native_prefetch_dio` | `1.0.0` | [`packages/native_prefetch_dio`](packages/native_prefetch_dio) | Drop-in `dio` interceptor adapter (`NativePrefetchDioInterceptor`) |
 | `native_prefetch_http` | `1.0.0` | [`packages/native_prefetch_http`](packages/native_prefetch_http) | Drop-in `package:http` client adapter (`NativePrefetchHttpClient`) |
 | `native_prefetch_rhttp` | `1.0.0` | [`packages/native_prefetch_rhttp`](packages/native_prefetch_rhttp) | Drop-in `rhttp` interceptor adapter (`NativePrefetchRhttpInterceptor`) |
-| `NativePrefetchCore` | `1.0.0` | [`native/NativePrefetchCore`](native/NativePrefetchCore) | Standalone pure-Swift package (zero `Flutter.framework`) for iOS app & NSE targets |
+| `NativePrefetchCore` | `1.0.1` | [`native/NativePrefetchCore`](native/NativePrefetchCore) | Standalone pure-Swift package (zero `Flutter.framework`) for iOS app & NSE targets |
 
 > **Strict Adapter Isolation:** Each adapter package depends **only** on `native_prefetch` and its single HTTP client—zero transitive bloat.
 
@@ -230,7 +230,7 @@ dart run packages/native_prefetch/tool/benchmark.dart
 Native test suites:
 ```bash
 # iOS pure-Swift core (macOS / CI)
-cd native/NativePrefetchCore && swift test
+swift test && pod lib lint NativePrefetchCore.podspec
 
 # Android pure-Kotlin core
 cd packages/native_prefetch/example/android && ./gradlew testDebugUnitTest

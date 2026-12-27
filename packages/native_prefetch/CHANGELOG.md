@@ -1,3 +1,9 @@
+## 1.0.1
+
+* Add repository-root `Package.swift` so iOS `UNNotificationServiceExtension` targets and Flutter SwiftPM consumers can resolve `NativePrefetchCore` directly from `https://github.com/behradkhadem/native_prefetch.git` (zero `Flutter.framework` linkage).
+* Switch `packages/native_prefetch/ios/native_prefetch/Package.swift` from a monorepo-only relative path to the remote GitHub SwiftPM dependency (`from: "1.0.1"`) so `pub.dev` installs resolve cleanly.
+* Move `NativePrefetchCore.podspec` to the repository root with a `:git` source and bump `native_prefetch.podspec` to `1.0.1` so CocoaPods users can link `NativePrefetchCore` via Git following the December 2, 2026 CocoaPods Trunk read-only freeze.
+
 ## 1.0.0
 
 * Initial production release of `native_prefetch`.

@@ -1,6 +1,6 @@
 name: native_prefetch
 description: "Zero-engine native background HTTP prefetching and atomic shared disk caching for Flutter."
-version: 1.0.0
+version: 1.0.1
 repository: https://github.com/behradkhadem/native_prefetch
 issue_tracker: https://github.com/behradkhadem/native_prefetch/issues
 resolution: workspace

@@ -50,18 +50,35 @@ Enable background fetch / remote notifications and register the `BGTaskScheduler
 
 Never link `Flutter.framework` or `native_prefetch` (the Flutter plugin) into your `NotificationServiceExtension` target. Link **only** the standalone `NativePrefetchCore` Swift package (via SwiftPM or CocoaPods).
 
-#### Option A: CocoaPods (`ios/Podfile`)
+#### Option A: Swift Package Manager (Recommended — Xcode)
+
+1. In Xcode, go to **File → Add Package Dependencies…** and enter:
+   ```text
+   https://github.com/behradkhadem/native_prefetch.git
+   ```
+2. Select version `1.0.1` (or "Up to Next Major Version" from `1.0.1`).
+3. Link the **`NativePrefetchCore`** library product to your **`NotificationServiceExtension`** target (never link `Flutter.framework` or the `native_prefetch` Flutter plugin target to NSE).
+
+When Flutter's Swift Package Manager integration is enabled (`flutter config --enable-swift-package-manager`), the main `Runner` target automatically resolves `NativePrefetchCore` from `pub.dev` with zero manual `Podfile` changes.
+
+#### Option B: CocoaPods via Git (`ios/Podfile`)
+
+> **Note:** CocoaPods Trunk became permanently read-only on December 2, 2026, so `NativePrefetchCore` is distributed directly via Git tags rather than Trunk.
+
+If your Flutter app uses CocoaPods, add the Git-sourced pod to **both** `Runner` (so `native_prefetch`'s dependency resolves) and `NotificationServiceExtension`:
 
 ```ruby
+target 'Runner' do
+  use_frameworks!
+  pod 'NativePrefetchCore', :git => 'https://github.com/behradkhadem/native_prefetch.git', :tag => '1.0.1'
+  flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
+end
+
 target 'NotificationServiceExtension' do
   use_frameworks! :linkage => :static
-  pod 'NativePrefetchCore', :path => '../path/to/native/NativePrefetchCore'
+  pod 'NativePrefetchCore', :git => 'https://github.com/behradkhadem/native_prefetch.git', :tag => '1.0.1'
 end
 ```
-
-#### Option B: Swift Package Manager (Xcode)
-
-Add `native/NativePrefetchCore` as a local/remote Swift Package dependency and link the `NativePrefetchCore` library product **only** to `NotificationServiceExtension` (and `Runner` if needed).
 
 ---
 

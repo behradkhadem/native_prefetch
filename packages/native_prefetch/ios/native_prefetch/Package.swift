@@ -13,14 +13,14 @@ let package = Package(
     ],
     dependencies: [
         .package(name: "FlutterFramework", path: "../FlutterFramework"),
-        .package(name: "NativePrefetchCore", path: "../../../../native/NativePrefetchCore")
+        .package(url: "https://github.com/behradkhadem/native_prefetch.git", from: "1.0.1")
     ],
     targets: [
         .target(
             name: "native_prefetch",
             dependencies: [
                 .product(name: "FlutterFramework", package: "FlutterFramework"),
-                .product(name: "NativePrefetchCore", package: "NativePrefetchCore")
+                .product(name: "NativePrefetchCore", package: "native_prefetch")
             ],
             resources: [
                 // If your plugin requires a privacy manifest, for example if it uses any required

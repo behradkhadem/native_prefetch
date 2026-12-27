@@ -59,6 +59,7 @@ jobs:
             echo "ERROR: Forbidden Flutter or UIApplication.shared reference in NativePrefetchCore!"
             exit 1
           fi
-      - name: Run SwiftPM unit & conformance vector tests
-        working-directory: native/NativePrefetchCore
+      - name: Run SwiftPM unit & conformance vector tests (root manifest)
         run: swift test --enable-code-coverage
+      - name: Lint NativePrefetchCore.podspec
+        run: pod lib lint NativePrefetchCore.podspec --allow-warnings

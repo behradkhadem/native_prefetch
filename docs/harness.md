@@ -246,3 +246,21 @@ Check every applicable item before marking any phase or PR complete:
   * Authored full GitHub Wiki in [`wiki/`](../wiki/Home.md): `Home.md`, `_Sidebar.md`, `Getting-Started.md`, `iOS-Setup-Guide.md`, `Android-Setup-Guide.md`, `HTTP-Adapters.md`, `Authentication-and-Security.md`, `Architecture-and-Internals.md`, `CLI-Inspector-and-Troubleshooting.md`, and `AI-Agent-Integration-Guide.md`.
   * Polished package READMEs for `native_prefetch`, `native_prefetch_dio`, `native_prefetch_http`, and `native_prefetch_rhttp`.
 * **Verification:** Documentation-only changes; all code snippets verified directly against `lib/native_prefetch.dart`, `prefetch_manifest.dart`, `prefetch_policy.dart`, `auth_models.dart`, `inspector_sheet.dart`, and adapter packages.
+
+
+### Step 014 — iOS Distribution Fix (`v1.0.1`): Root SwiftPM Manifest & Git-Based Podspec (2026-12-27)
+* **Actions:**
+  * Recorded **ADR-0007** ([`docs/adr/0007-ios-swiftpm-root-manifest-and-git-podspec-after-cocoapods-trunk-freeze.md`](adr/0007-ios-swiftpm-root-manifest-and-git-podspec-after-cocoapods-trunk-freeze.md)) documenting the December 2, 2026 CocoaPods Trunk read-only freeze and the dual SwiftPM + Git-podspec distribution strategy.
+  * Added root [`Package.swift`](../Package.swift) exposing standalone pure-Swift `NativePrefetchCore` (`native/NativePrefetchCore/Sources/NativePrefetchCore`, zero `Flutter.framework`) for Xcode NSE targets and remote SwiftPM resolution.
+  * Moved `NativePrefetchCore.podspec` to repository root ([`NativePrefetchCore.podspec`](../NativePrefetchCore.podspec)) with `:git => 'https://github.com/behradkhadem/native_prefetch.git'`, `:tag => s.version.to_s`, `LICENSE`, and `native/NativePrefetchCore/Sources/NativePrefetchCore/**/*.swift` at version `1.0.1`.
+  * Updated [`packages/native_prefetch/ios/native_prefetch/Package.swift`](../packages/native_prefetch/ios/native_prefetch/Package.swift) from monorepo-only `path: "../../../../native/NativePrefetchCore"` to `.package(url: "https://github.com/behradkhadem/native_prefetch.git", from: "1.0.1")` (package identity `"native_prefetch"`).
+  * Aligned [`packages/native_prefetch/ios/native_prefetch.podspec`](../packages/native_prefetch/ios/native_prefetch.podspec), [`packages/native_prefetch/pubspec.yaml`](../packages/native_prefetch/pubspec.yaml), [`packages/native_prefetch/CHANGELOG.md`](../packages/native_prefetch/CHANGELOG.md), [`README.md`](../README.md), [`wiki/iOS-Setup-Guide.md`](../wiki/iOS-Setup-Guide.md), and [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) to `1.0.1`.
+* **Verification Runs & Observed Outcomes (macOS, Xcode 26.5, Swift 6.3.2, CocoaPods 1.16.2):**
+  * Zero `Flutter.framework` / `UIApplication.shared` check in `native/NativePrefetchCore/Sources` — **PASS**.
+  * `swift test --enable-code-coverage` (repo root) — **PASS** (`16/16` Swift tests including `86/86` conformance vectors).
+  * `pod lib lint NativePrefetchCore.podspec --allow-warnings` — **PASS** (`NativePrefetchCore passed validation.`).
+  * `flutter pub get` — **PASS**.
+  * `flutter analyze packages/native_prefetch packages/native_prefetch_dio packages/native_prefetch_http packages/native_prefetch_rhttp` — **PASS** (`No issues found!`).
+  * `flutter test` across all 4 packages — **PASS** (`120/120`, `7/7`, `5/5`, `4/4`).
+  * `dart pub publish --dry-run` (`packages/native_prefetch`) — **PASS** (130 KB archive; only expected uncommitted-git-files warning).
+* **Status:** Ready to commit, push tag `1.0.1` to GitHub, run `pod spec lint NativePrefetchCore.podspec --allow-warnings` against the live tag, and publish `native_prefetch 1.0.1` to `pub.dev`.
